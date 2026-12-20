@@ -12,7 +12,7 @@
           color="primary"
           :href="
             'https://ordbok.uib.no/perl/ordbok.cgi?OPP=' +
-            currentOppslag.oppslag +
+            encodeURIComponent(currentOppslag.oppslag) +
             '&bokmaal=+'
           "
           target="_blank"
@@ -24,7 +24,7 @@
         </v-btn>
         <v-btn
           color="primary"
-          :href="'https://naob.no/s%C3%B8k/' + currentOppslag.oppslag"
+          :href="'https://naob.no/s%C3%B8k/' + encodeURIComponent(currentOppslag.oppslag)"
           target="_blank"
           variant="outlined"
           class="mx-1"
