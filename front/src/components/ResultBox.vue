@@ -384,7 +384,14 @@ export default defineComponent({
       furigana = furigana[0].replace(/\[|\]/g, "");
       return `<ruby>${kanji}<rp>(</rp><rt>${furigana}</rt><rp>)</rp></ruby>`;
     },
-    addFurigana(str) {
+    addFurigana(raw) {
+      // Escape first: the result is rendered with v-html, and definitions may come from users.
+      const str = String(raw ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
       if (!str.match(/\[/)) {
         return str;
       }
