@@ -186,7 +186,7 @@ router.beforeEach((to, from, next) => {
       next();
     }
   } else if (to.matched.some(record => record.meta.guest)) {
-    if (localStorage.getItem('jwt') == null) {
+    if (!store.getters.isLoggedIn) {
       next();
     } else {
       next({ name: 'oversikt' });
