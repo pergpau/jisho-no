@@ -81,7 +81,7 @@ export default createStore({
       } catch (error) {
         commit('auth_error');
         localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        localStorage.removeItem('username');
         localStorage.removeItem('user_id');
         localStorage.removeItem('admin');
         localStorage.removeItem('locale');
