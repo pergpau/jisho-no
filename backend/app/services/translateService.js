@@ -504,29 +504,28 @@ async function translateAndInsertØnsker(words) {
     return 0;
   }
 
-  let count = 0;
-  await db.query('BEGIN');
-  try {
+  const count = await insertTranslations(results);
+  console.log(`[translateØnsker] Done. ${count} definitions inserted for ${results.length} words.`);
+  return count;
+}
+
+// Inserts all translations, or none if one fails.
+async function insertTranslations(results) {
+  return db.withTransaction(async (query) => {
+    let count = 0;
     for (const { lemma_id, meanings } of results) {
       if (!Array.isArray(meanings) || meanings.length === 0) continue;
       for (let i = 0; i < meanings.length; i++) {
         const text = String(meanings[i]).trim().slice(0, 100);
-        await db.query(
+        await query(
           'INSERT INTO definisjon (lemma_id, prioritet, definisjon, oversatt_av, source) VALUES ($1, $2, $3, NULL, $4)',
           [lemma_id, i + 1, text, SOURCE_LABEL]
         );
         count++;
       }
     }
-    await db.query('COMMIT');
-    console.log(`[translateØnsker] Done. ${count} definitions inserted for ${results.length} words.`);
-  } catch (err) {
-    await db.query('ROLLBACK');
-    console.error('[translateØnsker] Error inserting definitions:', err);
-    throw err;
-  }
-
-  return count;
+    return count;
+  });
 }
 
 module.exports = {
@@ -543,6 +542,7 @@ module.exports = {
   generateSqlStatements,
   translateWords,
   translateAndInsertØnsker,
+  insertTranslations,
   makeSemaphore,
   sleep,
   escapeSql,

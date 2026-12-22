@@ -107,8 +107,10 @@ module.exports = {
     const lemma_id = req.params.id;
     const { uttale, ledd, is_hidden } = req.body
 
-    await Oppslag.oppdaterOppslagDB(ledd, is_hidden, lemma_id)
-    await Oppslag.setUttaleForLemmaDB(lemma_id, uttale ?? [])
+    await db.withTransaction(async (query) => {
+      await Oppslag.oppdaterOppslagDB(ledd, is_hidden, lemma_id, query)
+      await Oppslag.setUttaleForLemmaDB(lemma_id, uttale ?? [], query)
+    })
 
     res.status(200).send(msg.oppdatert)
   },
@@ -176,12 +178,14 @@ module.exports = {
     const wordSuggestionID = req.params.id
     const conjugations = req.body.conjugations
     const { word, wordClass, parts } = req.body
-    const newWordID = await oppslagService.addWordToDB(word, wordClass, parts)
-    await oppslagService.setWordSuggestionsStatus(wordSuggestionID, 1)
-    if (['adj', 'adv', 'det', 'pron', 'subst', 'verb'].includes(wordClass)) {
-      const insertTable = wordClass + '_boy'
-      await oppslagService.addConjugationToDB(newWordID, insertTable, conjugations)
-    }
+    await db.withTransaction(async (query) => {
+      const newWordID = await oppslagService.addWordToDB(word, wordClass, parts, query)
+      await oppslagService.setWordSuggestionsStatus(wordSuggestionID, 1, query)
+      if (['adj', 'adv', 'det', 'pron', 'subst', 'verb'].includes(wordClass)) {
+        const insertTable = wordClass + '_boy'
+        await oppslagService.addConjugationToDB(newWordID, insertTable, conjugations, query)
+      }
+    })
     res.status(200).send(msg.oppslag.opprettet)
   },
   rejectWordSuggestion: async (req, res) => {

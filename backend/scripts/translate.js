@@ -186,18 +186,13 @@ async function main() {
       console.log(`${count} definitions generated`);
 
       if (opts.insert && lines.length > 0) {
-        await db.query('BEGIN');
-        try {
+        await db.withTransaction(async (query) => {
           for (const line of lines) {
             const sql = line.replace(/--.*$/, '').trim();
-            if (sql) await db.query(sql);
+            if (sql) await query(sql);
           }
-          await db.query('COMMIT');
-          console.log(`[translate] Batch ${i + 1}: ${count} definitions inserted`);
-        } catch (err) {
-          await db.query('ROLLBACK');
-          throw err;
-        }
+        });
+        console.log(`[translate] Batch ${i + 1}: ${count} definitions inserted`);
       }
     }
 
