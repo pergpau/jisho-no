@@ -142,40 +142,34 @@ module.exports = {
         const forslag = await db.query(query, [forslag_id])
         return forslag[0]
     },
-    settInnStemmeDB: async (forslag_id, user_id, type) => {
+    settInnStemmeDB: async (forslag_id, user_id, type, dbQuery) => {
         const query = `INSERT INTO stemmer (forslag_id, user_id, type)
                         VALUES ($1, $2, $3)
                         ON CONFLICT (forslag_id, user_id) DO UPDATE
                         SET type = EXCLUDED.type
                         `
-        await db.query(query, [forslag_id, user_id, type])
+        await dbQuery(query, [forslag_id, user_id, type])
     },
-    slettStemmeFraDB: async (forslag_id, user_id) => {
+    slettStemmeFraDB: async (forslag_id, user_id, dbQuery) => {
         const query = `DELETE FROM stemmer
                         WHERE forslag_id = $1
                         AND user_id = $2`
-        await db.query(query, [forslag_id, user_id])
+        await dbQuery(query, [forslag_id, user_id])
     },
-    hentAntallStemmerPaaForslagFraDB: async (forslag_id) => {
+    hentAntallStemmerPaaForslagFraDB: async (forslag_id, dbQuery) => {
         const query = `SELECT COALESCE(SUM(CASE WHEN s.type = 1 THEN 1 ELSE 0 END),0) AS upvotes
                         FROM stemmer AS s
                         WHERE forslag_id = $1`
-        const stemmer = await db.query(query, [forslag_id])
+        const stemmer = await dbQuery(query, [forslag_id])
         return stemmer[0]
     },
-    hentForslagseierFraDB: async (forslag_id) => {
-        const query = `SELECT user_id, status FROM forslag
-                        WHERE forslag_id = $1`
-        const forslagseier = await db.query(query, [forslag_id])
-        return forslagseier[0]
-    },
-    hentStemmerFraBruker: async (forslag_id, user_id) => {
+    hentStemmerFraBruker: async (forslag_id, user_id, dbQuery) => {
         const query = `SELECT s.stemme_id, s.type
                         FROM stemmer AS s
                         WHERE s.forslag_id = $1
                         AND s.user_id = $2
                         `
-        const stemmer = await db.query(query, [forslag_id, user_id])
+        const stemmer = await dbQuery(query, [forslag_id, user_id])
         return stemmer
     },
     slettForslagFraDB: async (forslag_id, user_id) => {
@@ -194,57 +188,56 @@ module.exports = {
         const result = await db.query(query, [lemma_id, user_id, forslag, prioritet, replaces_def_id])
         return result[0].forslag_id
     },
-    gjorForslagTilDefinisjonDB: async (forslag_id, redigert_forslag = null) => {
+    // Locks the suggestion until the transaction ends, so that simultaneous
+    // votes, edits and approvals are handled one at a time.
+    laasForslag: async (forslag_id, dbQuery) => {
+        const query = `SELECT user_id, status, forslag_definisjon FROM forslag
+                        WHERE forslag_id = $1
+                        FOR UPDATE`
+        const forslag = await dbQuery(query, [forslag_id])
+        return forslag[0]
+    },
+    gjorForslagTilDefinisjonDB: async (forslag_id, redigert_forslag, dbQuery) => {
+        if (redigert_forslag) {
+            await dbQuery('UPDATE forslag SET forslag_definisjon = $1 WHERE forslag_id = $2', [redigert_forslag, forslag_id])
+        }
         const query1 = `SELECT forslag_id, lemma_id, forslag_definisjon, user_id, replaces_def_id
                       FROM forslag
                       WHERE forslag_id = $1`
-        let forslag = await db.query(query1, [forslag_id])
-        forslag = forslag[0]
-        if (redigert_forslag) {
-            forslag.forslag_definisjon = redigert_forslag
-            const query2 = `UPDATE forslag SET forslag_definisjon = $1
-                            WHERE forslag_id = $2`
-            await db.query(query2, [redigert_forslag, forslag_id])
-        }
+        const [forslag] = await dbQuery(query1, [forslag_id])
         if (forslag.replaces_def_id) {
             const queryUpdate = `UPDATE definisjon SET definisjon = $1, oversatt_av = $2, source = 'USER', sist_endret = CURRENT_TIMESTAMP
                               WHERE def_id = $3`
-            await db.query(queryUpdate, [forslag.forslag_definisjon, forslag.user_id, forslag.replaces_def_id])
+            await dbQuery(queryUpdate, [forslag.forslag_definisjon, forslag.user_id, forslag.replaces_def_id])
         } else {
             const query3 = `SELECT COALESCE(MAX(prioritet), 0) AS max_pri FROM definisjon WHERE lemma_id = $1`
-            let result = await db.query(query3, [forslag.lemma_id])
+            const result = await dbQuery(query3, [forslag.lemma_id])
 
             const max_pri = result[0]['max_pri'] + 1
             const query4 = `INSERT INTO definisjon (lemma_id, prioritet, definisjon, oversatt_av, source)
                           VALUES ($1, $2, $3, $4, 'USER')`
-            await db.query(query4, [forslag.lemma_id, max_pri, forslag.forslag_definisjon, forslag.user_id])
+            await dbQuery(query4, [forslag.lemma_id, max_pri, forslag.forslag_definisjon, forslag.user_id])
         }
     },
-    settStatusForslag: async (forslag_id, statuskode) => {
+    settStatusForslag: async (forslag_id, statuskode, dbQuery) => {
         const query = `UPDATE forslag
                             SET status = $1, godkjent_avvist = CURRENT_TIMESTAMP
                             WHERE forslag_id = $2`
-        await db.query(query, [statuskode, forslag_id])
+        await dbQuery(query, [statuskode, forslag_id])
     },
-    endreForslagDB: async (forslag_id, user_id, redigert_forslag) => {
+    endreForslagDB: async (forslag_id, redigert_forslag, dbQuery) => {
         const query = `UPDATE forslag
                             SET forslag_definisjon = $1, endret = 1
-                            WHERE forslag_id = $2
-                            AND user_id = $3
-                           `
-        await db.query(query, [redigert_forslag, forslag_id, user_id])
+                            WHERE forslag_id = $2`
+        await dbQuery(query, [redigert_forslag, forslag_id])
     },
     validateReplacementDef: async (def_id, lemma_id) => {
         const query = `SELECT def_id FROM definisjon WHERE def_id = $1 AND lemma_id = $2`
         const result = await db.query(query, [def_id, lemma_id])
         return result.length > 0
     },
-    nullstillStemmerDB: async (forslag_id, user_id) => {
-        const query = `DELETE FROM stemmer
-                            WHERE forslag_id = $1
-                            AND forslag_id IN (SELECT forslag_id FROM forslag WHERE user_id = $2)
-                           `
-        await db.query(query, [forslag_id, user_id])
+    nullstillStemmerDB: async (forslag_id, dbQuery) => {
+        await dbQuery('DELETE FROM stemmer WHERE forslag_id = $1', [forslag_id])
     },
     addAiApproval: async (def_id, user_id) => {
         const query = `INSERT INTO ai_approval (def_id, user_id)
