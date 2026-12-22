@@ -8,7 +8,7 @@ const update = (user, changes) => api.request('POST', `/bruker/${user.user_id}/o
   token: user.token,
   body: {
     gammelt_passord: 'password', nytt_passord: '', epost: user.epost, locale: 'no',
-    oppdateringer: { opp_periode: 7, opp_kommentar_eget: 1, opp_svar: 1 },
+    oppdateringer: { opp_periode: 7, opp_kommentar_eget: true, opp_svar: true },
     ...changes,
   },
 });

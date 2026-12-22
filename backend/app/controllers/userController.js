@@ -15,13 +15,17 @@ module.exports = {
         res.status(200).send(brukerdata)
     },
     loggInn: async (req, res) => {
-        let bruker = await User.hentBrukerMedBrukernavn(req.body.username)
+        const { username, password } = req.body ?? {}
+        if (typeof username !== 'string' || typeof password !== 'string') {
+            return res.status(401).send(msg.user.logg_inn_error)
+        }
+        let bruker = await User.hentBrukerMedBrukernavn(username)
 
         if (bruker.length === 0) {
             return res.status(401).send(msg.user.logg_inn_error)
         }
         bruker = bruker[0]
-        const passord_gyldig = User.sjekkPassordBcrypt(req.body.password, bruker.passord_hash)
+        const passord_gyldig = User.sjekkPassordBcrypt(password, bruker.passord_hash)
         if (!passord_gyldig || !bruker) {
             return res.status(401).send(msg.user.logg_inn_error)
         }
@@ -31,7 +35,7 @@ module.exports = {
     },
 
     registrerBruker: async (req, res) => {
-        const ny_brukerdata = req.body
+        const ny_brukerdata = req.body ?? {}
         const validert = User.validerNyBrukerdata(ny_brukerdata)
 
         if (!validert.gyldig) {
@@ -51,13 +55,12 @@ module.exports = {
             return res.status(403).json({ error: msg.generell_error })
         }
         const user_id = res.locals.user_id
-        const gammelt_passord = req.body.gammelt_passord
-        const nytt_passord = req.body.nytt_passord
-        const epost = req.body.epost
-        const locale = req.body.locale
-        const oppdateringer = req.body.oppdateringer
+        const { gammelt_passord, nytt_passord = '', epost, locale, oppdateringer } = req.body ?? {}
         const message = { ...msg.user.profil.oppdatert }
 
+        if (typeof gammelt_passord !== 'string' || typeof nytt_passord !== 'string') {
+            return res.status(400).send(msg.user.profil.feil_passord)
+        }
         const korrekt_passord = await User.sjekkPassordMedID(gammelt_passord, user_id)
         if (!korrekt_passord) {
             return res.status(400).send(msg.user.profil.feil_passord)
@@ -69,28 +72,26 @@ module.exports = {
             return res.status(400).send(msg.user.profil.ugyldig_språk)
         }
         const valid_periods = [0, 1, 7, 14]
-        if (!valid_periods.includes(oppdateringer.opp_periode)) {
+        if (!valid_periods.includes(oppdateringer?.opp_periode)) {
             return res.status(400).send(msg.user.profil.ugyldig_periode)
+        }
+        if (typeof oppdateringer.opp_kommentar_eget !== 'boolean' || typeof oppdateringer.opp_svar !== 'boolean') {
+            return res.status(400).send(msg.generell_error)
         }
         if (nytt_passord != '' && nytt_passord.length < 6) {
             return res.status(400).send(msg.user.registrer.ugyldig_passord)
         }
 
-        // First, because it can fail: nothing else should change if the email is taken.
         try {
-            await User.updateEpostDB(user_id, epost)
+            await User.updateProfilDB(user_id, { epost, nytt_passord, locale, oppdateringer })
         } catch (error) {
             if (!isUniqueViolation(error)) throw error
             return res.status(409).send(msg.user.registrer.finnes)
         }
         if (nytt_passord != '') {
-            await User.updatePassordDB(user_id, nytt_passord)
             message['no'] += msg.user.profil.passord_oppdatert['no']
             message['ja'] += msg.user.profil.passord_oppdatert['ja']
         }
-
-        await User.updateLocaleDB(user_id, locale)
-        await User.updateOppdateringerDB(user_id, oppdateringer)
 
         res.status(200).send(message)
     },

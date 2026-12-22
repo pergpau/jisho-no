@@ -33,7 +33,7 @@ test('the profile update uses the same rules', async () => {
     token: user.token,
     body: {
       gammelt_passord: 'password', nytt_passord: '', epost, locale: 'no',
-      oppdateringer: { opp_periode: 7, opp_kommentar_eget: 1, opp_svar: 1 },
+      oppdateringer: { opp_periode: 7, opp_kommentar_eget: true, opp_svar: true },
     },
   });
   assert.equal((await update('ola@example')).status, 400);
