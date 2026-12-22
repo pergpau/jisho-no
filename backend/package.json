@@ -16,7 +16,7 @@
   "author": "PG",
   "license": "GPL-3.0-only",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.78.0",
+    "@anthropic-ai/sdk": "^1.23.0",
     "bcrypt": "^6.0.0",
     "body-parser": "^2.4.0",
     "cors": "^2.8.5",
