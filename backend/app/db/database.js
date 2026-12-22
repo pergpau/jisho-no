@@ -9,6 +9,12 @@ const pool = new Pool({
   port: config.db.port,
 });
 
+// Without a listener, losing an idle connection (e.g. when PostgreSQL restarts) ends the process.
+// The pool removes the connection itself and opens a new one when needed.
+pool.on('error', (error) => {
+  console.error('Idle database connection failed:', error.message);
+});
+
 module.exports = {
   close: () => pool.end(),
   query: async (text, params = []) => {
