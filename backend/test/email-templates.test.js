@@ -26,6 +26,11 @@ test('emails are sent with working links', async (t) => {
     const mail = sent.pop();
     assert.equal(mail.to, first.epost);
     assert.ok(mail.html.includes(`https://baksida.jisho.no/oppslag/${lemma_id}"`));
+
+    await api.db.query('UPDATE brukere SET opp_svar = false WHERE user_id = $1', [first.user_id]);
+    await App.sendNotificationsAfterComment(lemma_id, second.user_id);
+    assert.equal(sent.length, 0, 'turned off in the profile');
+    await api.db.query('UPDATE brukere SET opp_svar = true WHERE user_id = $1', [first.user_id]);
   });
 
   await t.test('wall notification', async () => {

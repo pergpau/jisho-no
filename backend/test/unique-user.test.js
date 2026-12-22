@@ -33,7 +33,7 @@ test('changing to a taken email fails and changes nothing', async () => {
     token: user.token,
     body: {
       gammelt_passord: 'password', nytt_passord: 'nyttpassord', epost: 'Forste@example.com', locale: 'no',
-      oppdateringer: { opp_periode: 7, opp_kommentar_eget: 1, opp_svar: 1 },
+      oppdateringer: { opp_periode: 7, opp_kommentar_eget: true, opp_svar: true },
     },
   });
   assert.equal(res.status, 409);

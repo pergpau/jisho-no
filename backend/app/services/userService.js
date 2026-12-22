@@ -104,7 +104,7 @@ module.exports = {
                         WHERE user_id = $7`
         await db.query(query, [
             epost.toLowerCase(), locale, passord_hash,
-            oppdateringer.opp_periode, Number(oppdateringer.opp_kommentar_eget), Number(oppdateringer.opp_svar),
+            oppdateringer.opp_periode, oppdateringer.opp_kommentar_eget, oppdateringer.opp_svar,
             user_id,
         ])
     },

@@ -319,7 +319,7 @@ module.exports = {
                         INNER JOIN brukere AS b ON ok.user_id = b.user_id
                         WHERE ok.lemma_id = $1
                         AND ok.user_id != $2
-                        AND b.opp_svar = 1
+                        AND b.opp_svar
                         `
 
         const commenters = await db.query(query2, [lemma_id, user_id])
@@ -344,7 +344,7 @@ module.exports = {
                         INNER JOIN brukere AS b USING (user_id)
                         WHERE vi.innlegg_id = $1
                         AND vi.user_id != $2
-                        AND b.opp_svar = 1`
+                        AND b.opp_svar`
 
         const owner = await db.query(query, [innlegg_id, user_id])
         if (owner.length > 0) {
@@ -356,7 +356,7 @@ module.exports = {
                         INNER JOIN brukere AS b USING (user_id)
                         WHERE vi.parent_id = $1
                         AND vi.user_id != $2
-                        AND b.opp_svar = 1
+                        AND b.opp_svar
                         `
 
         const repliers = await db.query(query2, [innlegg_id, user_id])

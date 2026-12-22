@@ -75,8 +75,7 @@ module.exports = {
         if (!valid_periods.includes(oppdateringer?.opp_periode)) {
             return res.status(400).send(msg.user.profil.ugyldig_periode)
         }
-        const isOnOff = (value) => [0, 1, true, false].includes(value)
-        if (!isOnOff(oppdateringer.opp_kommentar_eget) || !isOnOff(oppdateringer.opp_svar)) {
+        if (typeof oppdateringer.opp_kommentar_eget !== 'boolean' || typeof oppdateringer.opp_svar !== 'boolean') {
             return res.status(400).send(msg.generell_error)
         }
         if (nytt_passord != '' && nytt_passord.length < 6) {

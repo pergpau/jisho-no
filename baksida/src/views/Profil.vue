@@ -114,16 +114,12 @@
                   hide-details
                   :label="$t('bruker.profil.kommenterer_forslag')"
                   v-model="brukerdata.oppdateringer.opp_kommentar_eget"
-                  :true-value="1"
-                  :false-value="0"
                 >
                 </v-checkbox>
                 <v-checkbox
                   hide-details
                   :label="$t('bruker.profil.svarer_kommentar_innlegg')"
                   v-model="brukerdata.oppdateringer.opp_svar"
-                  :true-value="1"
-                  :false-value="0"
                 >
                 </v-checkbox>
               </v-card-text>
