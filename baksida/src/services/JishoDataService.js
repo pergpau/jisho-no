@@ -1,24 +1,12 @@
 import api from '../api';
 
 class JishoDataService {
-  getAll() {
-    return api.get(`/jisho`);
-  }
-
   get(id) {
     return api.get(`/oppslag/${id}`);
   }
 
   get_boyning(id) {
     return api.get(`/boyning/${id}`);
-  }
-
-  get_kommentarer(id) {
-    return api.get(`/kommentarer/${id}`);
-  }
-
-  create(data) {
-    return api.post(`/jisho`, data);
   }
 
   update(id, data) {
@@ -42,10 +30,6 @@ class JishoDataService {
   }
   avvisForslag(id) {
     return api.post(`/forslag/${id}/avvis`);
-  }
-
-  deleteDefUttale(data) {
-    return api.post(`/jisho/del`, data);
   }
 
   login(data) {
@@ -132,14 +116,8 @@ class JishoDataService {
   getAntallKommentarer() {
     return api.get(`/statistikk/kommentarer`);
   }
-  getTranslatedByDay() {
-    return api.get(`/statistikk/oversatt-per-dag`);
-  }
   getBruker(id) {
     return api.get(`/bruker/${id}`);
-  }
-  getBrukerforslag(id) {
-    return api.get(`/bruker/${id}/forslag`);
   }
   updateBrukerdata(id, data) {
     return api.post(`/bruker/${id}/oppdater`, data);
