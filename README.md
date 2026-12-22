@@ -7,7 +7,6 @@ Norwegian-Japanese online dictionary, [jisho.no](https://jisho.no).
 | [`front/`](front) | Public dictionary site (Vue) | [jisho.no](https://jisho.no) |
 | [`baksida/`](baksida) | Admin and contribution site (Vue) | [baksida.jisho.no](https://baksida.jisho.no) |
 | [`backend/`](backend) | API server (Node.js, PostgreSQL) | [api.jisho.no](https://api.jisho.no) |
-| [`docs/`](docs) | Changelog and shared documentation | |
 
 Each app has its own `package.json` and lockfile. Run `npm` commands from inside its folder.
 

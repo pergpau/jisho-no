@@ -5,7 +5,6 @@ Monorepo for jisho.no, a Norwegian-Japanese dictionary. Read the `CLAUDE.md` in 
 - `front/`: public site, Vue 3
 - `baksida/`: admin and contribution site, Vue 3 + Vuetify
 - `backend/`: Express API and PostgreSQL migrations, used by both frontends
-- `docs/`: changelog and shared documentation
 
 Each app has its own dependencies and lockfile; run `npm` from inside its folder. There is no root `package.json`.
 
