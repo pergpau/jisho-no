@@ -144,6 +144,9 @@ module.exports = app => {
 
   router.use((err, req, res, next) => {
     console.error(req.method, req.path, err)
+    // Foreign key: refers to something that does not exist. Unique: already exists.
+    const status = { 23503: 404, 23505: 409 }[err.code]
+    if (status) return res.status(status).send(msg.generell_error)
     res.status(500).send(msg.generell_error)
   })
 

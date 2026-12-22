@@ -2,7 +2,7 @@ const Forslag = require("../services/forslagService")
 const App = require("../services/appService")
 const db = require("../db/database")
 const msg = require('../locale/msg.json')
-const { isDefinisjon, isId } = require('../utils/validation')
+const { isDefinisjon, isId, isPrioritet } = require('../utils/validation')
 
 // Runs fn on a suggestion that is still open. fn returns the message to send.
 // Everything fn does is saved together, or not at all if it fails.
@@ -39,9 +39,7 @@ module.exports = {
         }
         await db.withTransaction(async (query) => {
             for (const forslag of nye_forslag) {
-                const prioritet = Number.isInteger(forslag.prioritet) && forslag.prioritet > 0
-                    ? forslag.prioritet
-                    : 1
+                const prioritet = isPrioritet(forslag.prioritet) ? forslag.prioritet : 1
                 await Forslag.leggForslagTilDB(lemma_id, user_id, forslag.definisjon, prioritet, forslag.replaces_def_id ?? null, query)
             }
         })
@@ -55,6 +53,7 @@ module.exports = {
     getAllForslag: async (req, res) => {
         const user_id = res.locals.user_id
         const status = req.query.status || 0
+        if (!isId(status)) return res.status(400).send(msg.generell_error)
         let forslag = await Forslag.getAktiveForslagFraDB(user_id, status)
         res.status(200).send(forslag)
     },

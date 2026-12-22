@@ -5,7 +5,7 @@ const msg = require('../locale/msg.json')
 const { searchByQuery } = require("../services/oppslagService")
 const oppslagService = require("../services/oppslagService")
 const { ALLOWED_BOY_TABLES } = require("../constants/boyning")
-const { isDefinisjon, isKommentar, isOrd } = require("../utils/validation")
+const { isDefinisjon, isId, isKommentar, isOrd, isPrioritet } = require("../utils/validation")
 
 module.exports = {
   getOppslag: async (req, res) => {
@@ -121,6 +121,7 @@ module.exports = {
     const lemma_id = req.params.id
     const { definisjon, prioritet } = req.body
     if (!isDefinisjon(definisjon)) return res.status(400).send(msg.forslag.ugyldig_definisjon)
+    if (prioritet != null && !isPrioritet(prioritet)) return res.status(400).send(msg.generell_error)
     const result = await Oppslag.writeDefinisjonToDB(lemma_id, definisjon, prioritet, res.locals.user_id)
     res.status(201).send(result)
   },
@@ -133,7 +134,7 @@ module.exports = {
 
   reorderDefinisjoner: async (req, res) => {
     const { def_ids } = req.body
-    if (!Array.isArray(def_ids) || !def_ids.every(Number.isInteger)) {
+    if (!Array.isArray(def_ids) || !def_ids.every(isId)) {
       return res.status(400).send(msg.generell_error)
     }
     await Oppslag.reorderDefinisjonerInDB(def_ids)
@@ -144,6 +145,7 @@ module.exports = {
     const def_id = req.params.def_id
     const { definisjon, prioritet } = req.body
     if (!isDefinisjon(definisjon)) return res.status(400).send(msg.forslag.ugyldig_definisjon)
+    if (!isPrioritet(prioritet)) return res.status(400).send(msg.generell_error)
     await Oppslag.updateDefinisjonInDB(def_id, definisjon, prioritet)
     res.status(200).send(msg.oppdatert)
   },
@@ -163,7 +165,7 @@ module.exports = {
     const { word, wordClass, parts } = req.body
     const validWordClasses = ['adj', 'adv', 'det', 'egennavn', 'forkorting', 'interjeksjon',
       'konjunksjon', 'prefiks', 'preposisjon', 'pron', 'subst', 'subjunksjon', 'verb', 'symbol']
-    if (!isOrd(word)) {
+    if (!isOrd(word) || (parts && !isOrd(parts))) {
       return res.status(400).send(msg.generell_error)
     }
     if (!validWordClasses.includes(wordClass)) {

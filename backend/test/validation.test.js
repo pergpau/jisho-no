@@ -27,7 +27,23 @@ test('invalid input gives a client error, not a server error', async (t) => {
     ['POST', `/oppslag/${lemma_id}/kommentarer`, { ny_kommentar: '  ' }],
     ['POST', `/oppslag/${lemma_id}/definisjon`, { definisjon: LONG }],
     ['PATCH', `/definisjon/${def_id}`, { definisjon: '', prioritet: 1 }],
+    ['PATCH', `/definisjon/${def_id}`, { definisjon: '家' }],
+    ['PATCH', `/definisjon/${def_id}`, { definisjon: '家', prioritet: 99999 }],
+    ['POST', `/oppslag/${lemma_id}/definisjon`, { definisjon: '家', prioritet: 99999 }],
     ['POST', '/definisjon/reorder', {}],
+    ['POST', '/definisjon/reorder', { def_ids: [99999999999] }],
+    ['POST', '/words/suggestions/new', { word: 'ord', wordClass: 'subst', parts: 'x'.repeat(51) }],
+    ['GET', '/forslag?status=abc', undefined],
+    ['GET', '/forslag?status=99999999999', undefined],
+    // Things that do not exist.
+    ['POST', '/oppslag/99999/nytt_forslag', { nye_forslag: [{ definisjon: '家' }] }],
+    ['POST', '/oppslag/99999/kommentarer', { ny_kommentar: 'Hei' }],
+    ['POST', '/oppslag/99999/definisjon', { definisjon: '家' }],
+    ['POST', '/words/99999/feedback', { feedback: 'Hei' }],
+    ['POST', '/definisjon/99999/ai-approval', undefined],
+    ['POST', '/veggen/nytt_innlegg', { innhold: 'Hei', parent_id: 99999 }],
+    ['POST', '/veggen/nytt_innlegg', { innhold: 'Hei', parent_id: 'abc' }],
+    ['POST', '/veggen/nytt_innlegg', { innhold: 'Hei', parent_id: [1] }],
     ['POST', '/words/suggestions/new', { word: 'x'.repeat(51), wordClass: 'subst' }],
     ['POST', '/veggen/nytt_innlegg', { innhold: 5 }],
     ['POST', '/veggen/innlegg/1/endre', { endret_innhold: '' }],
@@ -58,10 +74,15 @@ test('valid input still works', async () => {
   const lemma_id = await api.createWord('bil');
   const send = (method, url, body) => api.request(method, url, { token: user.token, body });
   assert.equal((await send('POST', `/oppslag/${lemma_id}/nytt_forslag`,
-    { lemma_id, nye_forslag: [{ definisjon: '車' }, { definisjon: '自動車' }] })).status, 200);
+    { lemma_id, nye_forslag: [{ definisjon: '車', prioritet: null }, { definisjon: '自動車', prioritet: 1e10 }] })).status, 200);
   assert.equal((await send('POST', `/oppslag/${lemma_id}/kommentarer`, { ny_kommentar: 'Hei' })).status, 200);
   assert.equal((await send('POST', '/veggen/nytt_innlegg', { innhold: 'Hei' })).status, 200);
   assert.equal((await send('GET', `/oppslag/${lemma_id}`)).body.forslag.length, 2);
+  assert.equal((await send('GET', '/forslag')).status, 200);
+  assert.ok((await send('GET', '/forslag?status=0')).body.some((w) => w.lemma_id === lemma_id));
+  const word = { word: 'nyttord', wordClass: 'subst', parts: '' };
+  assert.equal((await send('POST', '/words/suggestions/new', word)).status, 201);
+  assert.equal((await send('POST', '/words/suggestions/new', word)).status, 409, 'already suggested');
   assert.equal((await send('POST', '/visit')).status, 201);
   assert.equal((await api.request('POST', '/visit', { headers: { 'x-visitor-id': 'not-a-uuid' } })).status, 201);
 });

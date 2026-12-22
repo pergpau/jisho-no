@@ -1,7 +1,7 @@
 const App = require("../services/appService")
 const db = require("../db/database.js")
 const msg = require('../locale/msg.json')
-const { isInnlegg, isOrd, isText, isUuid } = require('../utils/validation')
+const { isId, isInnlegg, isOrd, isText, isUuid } = require('../utils/validation')
 
 module.exports = {
     getHealth: async (req, res) => {
@@ -64,6 +64,9 @@ module.exports = {
         const innhold = req.body.innhold
         if (!isInnlegg(innhold)) {
             return res.status(400).send(msg.veggen.max_size)
+        }
+        if (parent_id != null && !isId(parent_id)) {
+            return res.status(400).send(msg.generell_error)
         }
         await App.leggInnleggTilDB(parent_id, user_id, innhold)
         res.status(200).send(msg.veggen.innlegg_lagt_til)
