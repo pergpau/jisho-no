@@ -1,0 +1,299 @@
+{
+  "navbar": {
+    "oversett": "Oversett",
+    "forslag": "Forslag",
+    "nytt_forslag": "Nytt forslag",
+    "sok": "Søk",
+    "statistikk": "Statistikk",
+    "instruks": "Instruks",
+    "om": "Om",
+    "profil": "Profil",
+    "logg_ut": "Logg ut",
+    "registrer": "Registrer",
+    "logg_inn": "Logg inn",
+    "sprak": "Språk",
+    "endre": "Endre",
+    "veggen": "Veggen",
+    "users": "Brukere",
+    "new_word": "Nytt oppslag",
+    "edit_approve": "Rediger og godkjenn nytt oppslag",
+    "word_suggestion_list": "Oppslagsforslag",
+    "visits": "Sidebesøk",
+    "ai_approval": "AI-sjekk"
+  },
+  "ord": {
+    "lemma_id": "Lemma-ID",
+    "oppslag": "oppslag",
+    "oppslagsord": "Oppslagsord",
+    "ordklasse": "Ordklasse",
+    "ordklasser": {
+      "adj": "adjektiv",
+      "adv": "adverb",
+      "det": "determinativ",
+      "egennavn": "egennavn",
+      "forkorting": "forkorting",
+      "i_sammensetting": "i sammensetting",
+      "interjeksjon": "interjeksjon",
+      "konjunksjon": "konjunksjon",
+      "prefiks": "prefiks",
+      "preposisjon": "preposisjon",
+      "pron": "pronomen",
+      "subjunksjon": "subjunksjon",
+      "subst": "substantiv",
+      "symbol": "symbol",
+      "uttrykk": "uttrykk",
+      "verb": "verb"
+    },
+    "ledd": "Ledd",
+    "uttale": "Uttale",
+    "definisjon": "Definisjon",
+    "definisjoner": "Definisjoner",
+    "kommentarer": "Kommentarer"
+  },
+  "knapper": {
+    "vis_boyning": "vis bøyning",
+    "boyning": "bøyning",
+    "endre": "Endre",
+    "foreslå": "foreslå",
+    "instruks": "instruks",
+    "avbryt": "avbryt",
+    "oppdater": "oppdater",
+    "godkjenn": "Godkjenn",
+    "svar": "Svar",
+    "lenke": "Direktelenke",
+    "slett": "Slett",
+    "avvis": "Avvis",
+    "lukk": "Lukk",
+    "new_word": "NYTT OPPSLAG"
+  },
+  "varsler": {
+    "kopiert": "URL kopiert til utklippstavla.",
+    "server_error": "Får ikke kontakt med API. Serveren kan være nede.",
+    "slette_dialog": "Er du sikker på du vil slette dette?"
+  },
+  "kommentar": {
+    "forslag_fra": "Forslag fra: ",
+    "ny_kommentar": "Ny kommentar",
+    "kommentar": "Kommentar",
+    "kommentarer": "Kommentarer",
+    "post_kommentar": "Post"
+  },
+  "bruker": {
+    "brukernavn": "Brukernavn",
+    "epost": "E-post",
+    "passord": "Passord",
+    "registrering": {
+      "registrer_deg": "Registrer deg",
+      "registrer_undertittel": "Lage en bruker for å kunne oversette nye ord.",
+      "bekreft_passord": "Bekreft passord",
+      "sjekk": "Hva er fem pluss seks? Bruk bokstaver",
+      "registrer_knapp": "Registrer ny bruker",
+      "error_brukernavn": "Du må skrive et brukernavn",
+      "error_brukernavn_lengde": "Brukernavnet må være mellom 6 og 12 tegn",
+      "error_brukernavn_gyldig": "Bruk kun små bokstaver fra det norske alfabetet",
+      "error_epost": "Du må skrive e-posten din.",
+      "error_epost_gyldig": "Adressen må være gyldig",
+      "error_passord": "Passordet må være 6 tegn eller lengre",
+      "error_bekreft_passord": "Gjenta passordet over",
+      "error_bekreft_ulikt": "Begge passordfeltene må være helt like",
+      "error_sjekk": "Du må svare riktig på dette",
+      "lisens": "Jeg samtykker til at alle mine bidrag kan bli publisert på jisho.no og brukes av andre under lisensen <a href='https://creativecommons.org/licenses/by-nc-sa/4.0/' target='_blank'>Creative Commons BY-NC-SA 4.0</a>"
+    },
+    "logg_inn": {
+      "error_brukernavn": "Skriv brukernavnet ditt",
+      "error_passord": "Skriv passordet ditt"
+    },
+    "profil": {
+      "visningsspråk": "Visningsspråk",
+      "gammelt_passord": "Gammelt passord",
+      "nytt_passord": "Nytt passord",
+      "endre_passord": "Endre passord",
+      "oppdateringer": "Oppdateringer på e-post",
+      "aktivitetsoppsummering": "Aktivitetsoppsummering:",
+      "aldri": "Aldri",
+      "daglig": "Daglig",
+      "hver_uke": "Hver uke",
+      "annenhver_uke": "Annenhver uke",
+      "hendelser": "Ved følgende hendelser:",
+      "kommenterer_forslag": "Noen kommenterer på et av dine forslag",
+      "svarer_kommentar_innlegg": "Noen svarer på en av dine kommentarer/vegginnlegg"
+    }
+  },
+  "oversett": {
+    "anbefalinger": "Anbefalinger",
+    "sok": "søk",
+    "anbefalinger_title": "10 ord som trenger oversettelse",
+    "requests": "Forespørsler",
+    "requests_title": "Brukerne på jisho.no ønsker følgende ord oversatt ",
+    "hent_flere": "Last på ny",
+    "oversett": "Oversett"
+  },
+  "forslag": {
+    "forslag": "Forslag",
+    "id": "ID",
+    "forslag_definisjon": "Forslag til definisjon",
+    "forslag_ny_definisjon": "Forslag til ny definisjon",
+    "erstatt_definisjon": "Foreslå erstatning",
+    "eksisterende_definisjon": "Eksisterende definisjon",
+    "eksisterende_definisjoner": "Eksisterende definisjoner",
+    "kilde_bruker": "{brukernavn}",
+    "kilde_wiki": "Wikipedia",
+    "kilde_ai": "AI-generert",
+    "ai_godkjent_av": "Godkjent av: {brukernavn}",
+    "ai_ingen_godkjenninger": "Godkjenn AI-oversettelse",
+    "eksisterende_definisjoner_varsel": "Ordet har allerede godkjente definisjoner",
+    "nytt_forslag_oppslag": "Nytt forslag for samme oppslag",
+    "rediger_forslag": "Rediger forslag",
+    "rediger_godkjenn": "Rediger og godkjenn forslag",
+    "rediger_forslag_advarsel": "OBS. Hvis du endrer forslaget blir alle stemmer nullstilt.",
+    "bokmålsordboka": "Se oppslag i Bokmålsordboka",
+    "alle": "alle",
+    "mine": "mine",
+    "uleste_kommentarer": "Uleste kommentarer",
+    "ikke_stemt": "Ikke stemt",
+    "har_kommentarer": "Har kommentarer",
+    "bruker": "Bruker",
+    "stemmer": "Stemmer",
+    "dato": "Dato",
+    "lagt_til": "Lagt til",
+    "godkjent": "Godkjent",
+    "avvist": "Avvist",
+    "status": "Status",
+    "avvist_avstemning": "Avvist ved avstemning",
+    "avvist_admin": "Avvist av admin",
+    "endret_godkjent": "Endret og godkjent av admin",
+    "godkjent_admin": "Godkjent av admin",
+    "godkjent_avstemning": "Godkjent ved avstemning",
+    "under_avstemning": "Til avstemning",
+    "stem_opp": "Godkjenn"
+  },
+  "sok": {
+    "sokefelt": "Søk etter ord/oppslag",
+    "filter": "filter",
+    "med_def": "med definisjoner",
+    "uten_def": "uten definisjoner",
+    "med_uttale": "med uttale",
+    "uten_uttale": "uten uttale",
+    "kun_wiki": "kun Wikipedia",
+    "uten_wiki": "uten Wikipedia",
+    "med_ai": "med AI-definisjoner",
+    "uten_ai": "uten AI-definisjoner",
+    "treff": "Treff"
+  },
+  "veggen": {
+    "subtitle": "Still spørsmål, kom med med tilbakemeldinger, rapporter bugs osv. på norsk/japansk",
+    "nytt_innlegg": "Nytt innlegg",
+    "endre_innlegg": "Endre innlegg",
+    "innlegg_knapp": "Post",
+    "svar": "Ditt svar",
+    "svar_knapp": "Post",
+    "endret": "endret"
+  },
+  "statistikk": {
+    "diverse": "Diverse statistikk",
+    "type": "Type",
+    "antall": "Antall",
+    "brukere": "Brukere",
+    "oversettelser": "Oversettelser",
+    "ord_med": "Ord med brukeroversettelser",
+    "ord_wiki": "Ord med Wikipedia-oversettelser",
+    "ord_uten": "Ord uten oversettelser",
+    "ord_ai": "Ord med AI-oversettelser",
+    "siste_30": "Siste 30 dager",
+    "nye_aksepterte": "Nye aksepterte oversettelser",
+    "nye_forslag": "Nye forslag",
+    "ord_med_oversettelser": "Ord med oversettelser over tid"
+  },
+  "om": {
+    "hovedtittel": "Om 'Baksida' til jisho.no",
+    "p1": {
+      "tittel": "Hva slags side er dette?",
+      "tekst": "På Baksida skjer alt arbeidet med å lage oversettelsene som vises på jisho.no. Her finnes også statistikk og informasjon om de som oversetter."
+    },
+    "p2": {
+      "tittel": "Hvem kan bruke Baksida?",
+      "tekst": "Alle! jisho.no er laget av frivillige, og det kan du også bli! Hvis du registrerer deg kan du også komme med forslag til nye oversettelser, og stemme på andres oversettelser. Det er åpent for alle og du trenger ikke spørre om lov for å bidra."
+    },
+    "p3": {
+      "tittel": "Hvordan kan jeg bidra?",
+      "tekst": "Det vi trenger aller mest er flere oversettelser fra norsk til japansk, så den beste måten å bidra på er med oversetting. For å komme i gang med det må du gjøre følgende:",
+      "liste": {
+        "1": "Registrer deg som ny bruker",
+        "2": "Logg inn",
+        "31": "Sett deg godt inn i ",
+        "32": "instruksen",
+        "33": " for hvordan oversette ord på en god måte",
+        "4": "Besøk fanen 'Oversett' og oversett enten ord som anbefales eller søk opp ord du selv vil oversette.",
+        "5": "Nye forslag til definisjoner (oversettelser) kan ses av alle og stemmes på under fanen 'Forslag'. Kommenter også gjerne på andres oversettelser for å gi innspill.",
+        "6": "Hvis et forslag får 3 positive stemmer, eller hvis en admin godkjenner det direkte, legges det til i ordboka. Ved 3 negative stemmer blir forslaget avvist."
+      }
+    },
+    "p4": {
+      "tittel": "Tar dere imot donasjoner?",
+      "tekst1": "Det gjør vi gjerne! Siden jisho.no er et 100% frivillig non-profit prosjekt er vi avhengige av av brukernes hjelp for å betale servere og domener. Alle donasjoner, store og små, er velkomne og vil i sin helhet bli brukt til prosjektet. Skulle vi få inn mer enn vi trenger i overskuelig fremtid kommer vi til å stoppe å ta imot flere donasjoner.",
+      "tekst2": "Vi tar kun imot på Vipps. Søk etter jisho.no eller nummer 616524."
+    },
+    "p5": {
+      "tittel": "Trenger dere hjelp med programmering o.l.?",
+      "tekst": "Det kan godt være! Ta kontakt (se kontaktinfo nederst) og fortell hva du kunne tenke deg å bidra med. All kode er <a href='https://github.com/jishono/' target='_blank'>open source på Github</a> men det er best om vi har pratet sammen først før du bidrar med kode."
+    },
+    "p6": {
+      "tittel": "Hvem er ansvarlig for jisho.no/Baksida?",
+      "tekst": "Vi er et kjerneteam av følgende personer som har overordnet redaksjonelt ansvar og som jobber med kode og server.",
+      "liste": "<ul> <li> Per Gunnar Paulsen (hovedansvarlig, redaktør/admin på baksida, kode) </li> <li>Petter Mæhlum (redaktør/admin på baksida)</li> <li> Patrick Auri (kode, design) </li> <li> Stian Frøystein (server) </li> <li> Takaaki Yoshikawa (kode, japansk innhold) </li> </ul>",
+      "kontakt": "Alle spørsmål om prosjektet kan rettes til jisho.no (alfakrøll) pm.me"
+    }
+  },
+  "ai_approval": {
+    "title": "Evaluer AI-oversettelser",
+    "previous": "Forrige",
+    "next": "Neste",
+    "open": "Endre",
+    "empty": "Ingen flere AI-definisjoner å godkjenne",
+    "progress": "{current} av {total}",
+    "has_approval": "Har godkjenninger",
+    "description": "Godkjenn og foreslå endringer til oppslag oversatt av AI",
+    "threshold_info": "Oversettelser med minst 2 godkjenninger vil bli markert som \"godkjent av et menneske\" på jisho.no"
+  },
+  "instruks": {
+    "tittel": "Instruks for oversetting",
+    "p1": {
+      "tittel": "Hvor mange forskjellige definisjoner skal ordet ha?",
+      "tekst1": "Grunnregel: Hver unike betydning/konsept i det norske ordet skal ha en egen definisjon (eget felt) på japansk. Hvert felt kan også ha (og har veldig ofte) flere japanske ord som tilsammen representerer en god oversettelse. Skill hvert ord med et japansk komma 、",
+      "eksempel": "Eksempel:",
+      "tekst2": "Fremgangsmåte: Slå først opp ordet i Bokmålsordboka (<a href='http://ordbok.uib.no' target='_blank'>ordbok.uib.no</a>) og/eller Det Norske Akademis Ordbok (<a href='https://naob.no/' target='_blank'>naob.no</a>) for å se hvor mange betydninger de mener det norske ordet har. I de fleste tilfeller vil antallet definisjoner være det samme for oss. Dette gjelder dog ikke alltid, og det er lov å slå sammen definisjoner hvis man mener disse ordbøkene bommer, eller hvis det ikke gir mening å skille mellom definisjonene på japansk, f.eks. om hver definisjon gir samme oversettelse. Det tyder på at flere konsepter i den norske betydningen er representert av ett og samme konsept på japansk."
+    },
+    "p2": {
+      "tittel": "Forklaringer",
+      "tekst1": "Noen ganger har et ord nyanser som ikke kommer godt frem i en oversettelse. Dette kan f.eks. være at det kun brukes i spesielle kontekster. I slike tilfeller kan man legge til en parentes med en forklaring.",
+      "tekst2": "Marker også slang eller svært uformelle ord med（俗語）og vulgære ord/banneord med（卑語）",
+      "eksempel": "Eksempel:"
+    },
+    "p3": {
+      "tittel": "Regler for ordklasser",
+      "tekst1": "Prøv så langt det er mulig å la de japanske oversettelsene ha samme ordklasse som på norsk. Et adjektiv på norsk bør være et adjektiv på japansk. Dette er selvsagt ikke alltid mulig, f.eks. hvis et adjektiv på norsk uttrykkes med et verb på japansk. I slike tilfeller bør man likevel verbet i oversettelsen gjenspeile 'adjektiviteten' på norsk. Se eksempler for hver ordklasse under.",
+      "tekst2": "Det finnes også oppslag (lemma) som er helt like, men som har forskjellige ordklasser. Vær veldig obs på at du oversetter ordet med korrekt ordklasse.",
+      "tekst3": "I tillegg finnes det noen ord på norsk som skrives helt likt og som i tillegg har SAMME ordklasse. Et eksempel er de to substantive som heter 'rot' (ei rot vs. et rot). I slike tilfeller bør du sjekke bøyningstabellen for å sjekke at du oversetter riktig ord."
+    },
+    "adjektiv": {
+      "tittel": "Adjektiv",
+      "punkt1": "Na-adjektiv skal slutte med な.",
+      "punkt2": "Verb på japansk som oversetter et adjektiv skal i utgangspunktet slutte med fortidsform ～た. Det finnes unntak hvor det blir unaturlig og ～ている passer bedre. Vurder selv.",
+      "punkt3": "Substantiv på japansk som oversetter et adjektiv skal slutte med ～の, ～のある, ～のない, ～となる avhengig av hva som er naturlig på japansk."
+    },
+    "adverb": {
+      "tittel": "Adverb",
+      "punkt1": "Adverb oversettes slik at det japanske ordet også er et naturlig adverb",
+      "punkt2": "Hvis et japansk adverb både kan ha に og で som partikkel kan du legge til に・で på slutten av ordet"
+    },
+    "substantiv": {
+      "tittel": "Substantiv",
+      "punkt1": "Substantiv skal oversettes til den vanlige grunnformen i japansk.",
+      "punkt2": "Planter og dyr med kanji som ikke er 常用漢字 skal skrives med katakana."
+    },
+    "verb": {
+      "tittel": "Verb",
+      "punkt1": "Verb skal oversettes til ru-form, IKKE teiru-form eller andre former."
+    }
+  }
+}
