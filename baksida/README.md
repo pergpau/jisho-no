@@ -1,11 +1,31 @@
-# [baksida.jisho.no](https://baksida.jisho.no)
+# Baksida
 
-[Project board](https://github.com/orgs/jishono/projects/1) | [Changelog](https://github.com/jishono/jishono-felles/blob/master/CHANGELOG.md)
+The "back side" of jisho.no, where the dictionary gets made:
+[baksida.jisho.no](https://baksida.jisho.no). Anyone can sign up and contribute.
 
-Collaboration and admin site for the Norwegian-Japanese dictionary [jisho.no](https://jisho.no)  
+**Everyone can**
+- Suggest translations and new words
+- Vote and comment on suggestions
+- Approve AI translations
+- Post on the community wall and see statistics
 
-Features:  
-- Make/edit/vote on suggestions for new translations in the dictionary for all users
-- Admin users can edit dictionary data directly
-- Profile
-- Statistics
+**Admins can also**
+- Edit the dictionary directly
+- Accept or reject suggestions
+- See users and page visits
+
+A suggestion is added to the dictionary when three other users vote for it, or
+when an admin approves it. Only admins can reject suggestions.
+
+Built with Vue 3, Vuetify and Vite. Hosted on Netlify. The interface is in
+Norwegian and Japanese.
+
+## Running locally
+
+```bash
+npm install
+npm run dev
+```
+
+It expects the [backend](../backend) at `http://localhost:3001`. To use another
+address, change `VITE_NODE_HOST` in `.env`.

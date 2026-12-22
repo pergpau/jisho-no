@@ -1,6 +1,21 @@
+# jisho.no
 
-# [www.jisho.no](https://www.jisho.no)
+The public dictionary site, [jisho.no](https://jisho.no).
 
-[Project board](https://github.com/orgs/jishono/projects/1) | [Changelog](https://github.com/jishono/jishono-felles/blob/master/CHANGELOG.md)
+- Search Norwegian words, with suggestions for near matches
+- Japanese definitions with furigana, marked by source (including AI translations)
+- Inflection tables, pronunciation, related words and example sentences
+- Request a missing translation or send feedback on a word
+- Interface in Japanese and Norwegian
 
-Norwegian-Japanese online dictionary [jisho.no](https://jisho.no)  
+Built with Vue 3 and Vite. Hosted on Netlify.
+
+## Running locally
+
+```bash
+npm install
+npm run dev
+```
+
+It expects the [backend](../backend) at `http://localhost:3001`. To use another
+address, change `VITE_NODE_HOST` in `.env`.
