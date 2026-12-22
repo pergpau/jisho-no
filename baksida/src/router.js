@@ -180,7 +180,7 @@ router.beforeEach((to, from, next) => {
     if (!store.getters.isLoggedIn) {
       next({
         path: '/logginn',
-        params: { nextUrl: to.fullPath },
+        query: { nextUrl: to.fullPath },
       });
     } else {
       next();
@@ -189,7 +189,7 @@ router.beforeEach((to, from, next) => {
     if (!store.getters.isLoggedIn) {
       next();
     } else {
-      next({ name: 'oversikt' });
+      next('/');
     }
   } else {
     next();
