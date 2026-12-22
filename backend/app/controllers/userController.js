@@ -56,7 +56,7 @@ module.exports = {
         const epost = req.body.epost
         const locale = req.body.locale
         const oppdateringer = req.body.oppdateringer
-        let message = msg.user.profil.oppdatert
+        const message = { ...msg.user.profil.oppdatert }
 
         const korrekt_passord = await User.sjekkPassordMedID(gammelt_passord, user_id)
         if (!korrekt_passord) {

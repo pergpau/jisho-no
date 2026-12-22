@@ -20,3 +20,13 @@ test('the profile can be saved in Japanese', async () => {
   assert.equal(profile.body.locale, 'ja');
   assert.equal((await update(user, { locale: 'jp' })).status, 400);
 });
+
+test('the password message is only shown when the password changes', async () => {
+  const user = await api.createUser('passordbytter');
+  const first = await update(user, {});
+  const changed = await update(user, { nytt_passord: 'password' });
+  const last = await update(user, {});
+  assert.match(changed.body.no, /Nytt passord registrert/);
+  assert.match(changed.body.ja, /新しいパスワード/);
+  assert.deepEqual(last.body, first.body);
+});
