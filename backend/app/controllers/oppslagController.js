@@ -37,6 +37,7 @@ module.exports = {
   },
   getSuggestionList: async (req, res) => {
     const searchWord = req.query.q
+    if (typeof searchWord !== 'string') return res.status(200).send([])
     const suggestions = await Oppslag.getSuggestionListFromDB(searchWord)
     res.status(200).send(suggestions)
   },
@@ -56,7 +57,8 @@ module.exports = {
   },
 
   searchOppslag: async (req, res) => {
-    const q = req.query.q || null
+    const q = req.query.q
+    if (typeof q !== 'string' || q.trim() === '') return res.status(200).send([])
     const results = await Oppslag.searchOppslag(q)
     res.status(200).send(results)
   },
