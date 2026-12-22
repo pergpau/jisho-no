@@ -32,7 +32,7 @@ The dev compose override adds a local PostgreSQL 18 container and mounts the sou
 
 ## Environment Variables
 
-Required in `.env`:
+Copy `.env.example` to `.env` for local development. Variables:
 ```
 NODE_ENV=development
 DB_HOST_NODE=
@@ -74,7 +74,7 @@ npm run migrate:down
 **Rules:**
 - Commit migration files in the same PR as the code that depends on them.
 - Never edit a migration file after it has been applied to production — create a new one instead.
-- `relaterte_oppslag` is managed by the weekly cron job (`generateRelatedWords`) — do not add migrations for it.
+- `relaterte_oppslag` is managed by the weekly cron job (`generateRelatedWords`) — do not add migrations for it. The baseline only creates it empty, so that a fresh database works.
 
 ## Workflow
 

@@ -5,9 +5,10 @@
 -- against an existing production database (each statement is a no-op, and the
 -- migration is recorded as applied in pgmigrations).
 --
--- NOTE: relaterte_oppslag is intentionally excluded. It is owned by the weekly
--- cron job in app/services/oppslagService.js (generateRelatedWords) which drops
--- and recreates it each Sunday at 04:00.
+-- NOTE: relaterte_oppslag is created here, empty, because search and a later
+-- migration need it. Its contents are owned by the weekly cron job in
+-- app/services/oppslagService.js (generateRelatedWords), which drops and
+-- recreates the table each Sunday at 04:00.
 --
 -- NOTE: The dates table is a pre-populated calendar lookup table. After running
 -- this migration on a fresh database, populate it manually. Example:
@@ -174,6 +175,14 @@ CREATE TABLE IF NOT EXISTS "ønsker" (
     tidspunkt timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS relaterte_oppslag (
+    relatert_id serial PRIMARY KEY,
+    lemma_id integer NOT NULL REFERENCES oppslag (lemma_id),
+    oppslag character varying(255) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS relaterte_oppslag_lemma_id_idx ON relaterte_oppslag (lemma_id);
+
 CREATE TABLE IF NOT EXISTS dates (
     "idDate" integer PRIMARY KEY,
     fulldate date NOT NULL,
@@ -317,6 +326,7 @@ CREATE INDEX IF NOT EXISTS oppslag_oppslag_idx ON oppslag USING btree (oppslag);
 -- Down Migration
 
 -- Dropping all tables in reverse dependency order. WARNING: destroys all data.
+DROP TABLE IF EXISTS relaterte_oppslag;
 DROP TABLE IF EXISTS page_traffic;
 DROP TABLE IF EXISTS feedback;
 DROP TABLE IF EXISTS veggen_innlegg_sett;

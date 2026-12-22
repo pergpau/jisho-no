@@ -208,7 +208,7 @@ module.exports = {
                             relatert_id SERIAL PRIMARY KEY,
                             lemma_id INTEGER NOT NULL,
                             oppslag VARCHAR(255) NOT NULL,
-                            FOREIGN KEY (lemma_id) REFERENCES oppslag (lemma_id)
+                            FOREIGN KEY (lemma_id) REFERENCES oppslag (lemma_id) ON UPDATE RESTRICT ON DELETE CASCADE
                         )`)
         await db.query(`CREATE INDEX relaterte_oppslag_lemma_id_idx ON relaterte_oppslag (lemma_id)`)
 

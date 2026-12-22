@@ -10,6 +10,7 @@ services:
     restart: always
     environment:
       POSTGRES_PASSWORD: ${DB_PASS_ADMIN_NODE}
+      POSTGRES_DB: ${DB_NAME_NODE}
     ports:
       - "5432:5432"
     volumes:

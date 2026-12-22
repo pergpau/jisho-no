@@ -1,7 +1,7 @@
 // Starts the API against an EMPTY database and checks health, search and login.
 // Used in CI. Refuses to run if the database already has tables.
 const assert = require('node:assert/strict');
-const { execFileSync, spawn } = require('node:child_process');
+const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { Client } = require('pg');
 
@@ -41,17 +41,7 @@ async function main() {
     );
     assert.equal(rows[0].n, 0, 'Refusing to run: the database is not empty');
 
-    // A later migration alters relaterte_oppslag, which only the weekly
-    // generateRelatedWords job creates. Create it right after the baseline.
-    execFileSync('npm', ['run', 'migrate:up', '--', '1'], { cwd, stdio: 'inherit' });
-    await db.query(`CREATE TABLE relaterte_oppslag (
-      relatert_id SERIAL PRIMARY KEY,
-      lemma_id INTEGER NOT NULL,
-      oppslag VARCHAR(255) NOT NULL,
-      FOREIGN KEY (lemma_id) REFERENCES oppslag (lemma_id)
-    )`);
-
-    // The server applies the remaining migrations on startup.
+    // The server applies all migrations on startup.
     server = spawn(process.execPath, ['server.js'], {
       cwd, stdio: 'inherit', env: { ...process.env, PORT: port },
     });

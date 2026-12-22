@@ -12,19 +12,28 @@ Built with Node.js, Express and PostgreSQL. Hosted with Coolify.
 
 ## Running locally
 
-Create `.env` with the variables listed in [CLAUDE.md](CLAUDE.md#environment-variables).
-For the included database, set `DB_HOST_NODE=postgres`. Then run:
+You need Docker.
 
 ```bash
-docker compose -f docker-compose.yaml -f docker-compose.dev.yaml up
+cp .env.example .env
+docker compose up
 ```
 
-This starts the API on port 3001 with a local PostgreSQL. No emails are sent
-when `NODE_ENV=development`.
+This starts the API on port 3001 with a local PostgreSQL, and creates the
+database tables. No emails are sent when `NODE_ENV=development`.
 
-> **Note:** Migrations run at startup but currently fail on an empty database,
-> so you need a copy of the existing one. With production access, use
-> `scripts/fetch-prod-db.sh`, which replaces your local `jishono` database.
+The dictionary starts out empty. To add words, start [Baksida](../baksida),
+sign up, and make yourself an admin:
+
+```bash
+docker compose exec postgres psql -U postgres jishono \
+  -c "UPDATE brukere SET admin = true WHERE brukernavn = 'your-username'"
+```
+
+Log out and in again afterwards.
+
+With production access, you can use `scripts/fetch-prod-db.sh` to replace your
+local database with a copy of the real one.
 
 ## Commands
 
