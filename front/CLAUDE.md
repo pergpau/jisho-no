@@ -59,5 +59,3 @@ This is a Vue 3 SPA for [jisho.no](https://www.jisho.no), a Norwegian–Japanese
 - `ConjugationBox.vue` — conjugation table rendered from paradigm data; splits columns for mobile vs desktop
 - `FeedbackDialog.vue` — modal overlay for submitting word feedback (`POST /words/:id/feedback`)
 - `About.vue` — static about page content (all text via i18n)
-
-**Leftovers:** `public/index.html` is a stale Vue CLI template; Vite uses the root `index.html`, which overwrites it in `dist/`.
