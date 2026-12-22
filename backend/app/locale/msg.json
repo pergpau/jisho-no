@@ -126,6 +126,10 @@
             "no": "Dette forslaget er allerede avsluttet",
             "ja": "この提案はすでに終了しています。"
         },
+        "ugyldig_definisjon": {
+            "no": "Definisjonen må ha mellom 1 og 100 tegn.",
+            "ja": "意味は1文字以上100文字以内にしてください。"
+        },
         "ugyldig_erstatning": {
             "no": "Ugyldig definisjon å erstatte.",
             "ja": "置き換え対象の定義が無効です。"
@@ -145,6 +149,10 @@
         "lagt_til": {
             "no": "Kommentar lagt til.",
             "ja": "コメントが登録されました。"
+        },
+        "ugyldig": {
+            "no": "Kommentaren må ha mellom 1 og 2000 tegn.",
+            "ja": "コメントは1文字以上2000文字以内にしてください。"
         }
     },
     "veggen": {
@@ -153,8 +161,8 @@
             "ja": "投稿が登録されました。"
         },
         "max_size": {
-            "no": "Innlegget kan ikke ha mer enn 500 tegn.",
-            "ja": "投稿の文字数を５００字以内にしてください"
+            "no": "Innlegget må ha mellom 1 og 1000 tegn.",
+            "ja": "投稿は1文字以上1000文字以内にしてください。"
         },
         "innlegg_endret": {
             "no": "Innlegg endret.",

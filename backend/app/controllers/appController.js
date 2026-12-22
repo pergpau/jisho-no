@@ -1,6 +1,7 @@
 const App = require("../services/appService")
 const db = require("../db/database.js")
 const msg = require('../locale/msg.json')
+const { isInnlegg, isOrd, isText, isUuid } = require('../utils/validation')
 
 module.exports = {
     getHealth: async (req, res) => {
@@ -12,8 +13,8 @@ module.exports = {
         }
     },
     registerVisit: async (req, res) => {
-        const visitor_id = req.headers['x-visitor-id'] || req.body.visitor_id || null
-        await App.registerVisit(visitor_id)
+        const visitor_id = req.headers['x-visitor-id'] || req.body.visitor_id
+        await App.registerVisit(isUuid(visitor_id) ? visitor_id : null)
         res.status(201).send({ ok: true })
     },
     getBrukeroversettelser: async (req, res) => {
@@ -61,7 +62,7 @@ module.exports = {
         const parent_id = req.body.parent_id
         const user_id = res.locals.user_id
         const innhold = req.body.innhold
-        if (!innhold || innhold.trim().length === 0 || innhold.length > 1000) {
+        if (!isInnlegg(innhold)) {
             return res.status(400).send(msg.veggen.max_size)
         }
         await App.leggInnleggTilDB(parent_id, user_id, innhold)
@@ -72,6 +73,9 @@ module.exports = {
         const user_id = res.locals.user_id
         const innlegg_id = req.params.id
         const endret_innhold = req.body.endret_innhold
+        if (!isInnlegg(endret_innhold)) {
+            return res.status(400).send(msg.veggen.max_size)
+        }
         await App.endreInnleggDB(innlegg_id, user_id, endret_innhold)
         res.status(200).send(msg.veggen.innlegg_endret)
     },
@@ -79,6 +83,7 @@ module.exports = {
         const user_id = res.locals.user_id
         const innlegg_id = req.params.id
         let innlegg = await App.getSingleVegginnleggFraDB(innlegg_id)
+        if (!innlegg) return res.status(404).send(msg.generell_error)
         if (innlegg.har_svar) {
             await App.endreInnleggDB(innlegg_id, user_id, "***Slettet av bruker / 投稿者により削除されました***")
         } else {
@@ -89,7 +94,7 @@ module.exports = {
     postFeedback: async (req, res) => {
         const lemma_id = req.params.id
         const feedback = req.body.feedback
-        if (!feedback || feedback.length > 2000) {
+        if (!isText(feedback, 2000)) {
             return res.status(400).send(msg.generell_error)
         }
         await App.writeFeedbackToDB(lemma_id, feedback)
@@ -97,7 +102,7 @@ module.exports = {
     },
     postRequest: async (req, res) => {
         const request = req.body.request
-        if (!request || request.length > 500) {
+        if (!isOrd(request)) {
             return res.status(400).send(msg.generell_error)
         }
         await App.writeRequestToDB(request)
