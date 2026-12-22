@@ -179,14 +179,13 @@ module.exports = {
         return stemmer
     },
     slettForslagFraDB: async (forslag_id, user_id) => {
-        const query1 = `DELETE FROM forslag
+        // The votes are removed with it (ON DELETE CASCADE).
+        const query = `DELETE FROM forslag
                         WHERE forslag_id = $1
-                        AND user_id = $2`
-        await db.query(query1, [forslag_id, user_id])
-
-        const query2 = `DELETE FROM stemmer
-                      WHERE forslag_id = $1`
-        await db.query(query2, [forslag_id])
+                        AND user_id = $2
+                        RETURNING forslag_id`
+        const deleted = await db.query(query, [forslag_id, user_id])
+        return deleted.length > 0
     },
     leggForslagTilDB: async (lemma_id, user_id, forslag, prioritet = 1, replaces_def_id = null) => {
         const query = `INSERT INTO forslag (lemma_id, user_id, forslag_definisjon, prioritet, replaces_def_id)
