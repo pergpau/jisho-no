@@ -9,7 +9,8 @@ export default createStore({
     token: localStorage.getItem('token') || '',
     username: localStorage.getItem('username') || '',
     user_id: localStorage.getItem('user_id') || null,
-    admin: localStorage.getItem('admin') || null,
+    // localStorage only holds strings, and the string 'false' is truthy.
+    admin: localStorage.getItem('admin') === 'true',
     locale:
       localStorage.getItem('locale') ||
       import.meta.env.VITE_I18N_LOCALE ||
@@ -39,7 +40,7 @@ export default createStore({
     logout(state) {
       state.status = '';
       state.token = '';
-      state.admin = null;
+      state.admin = false;
     },
     set_snackbar(state, payload) {
       /* state.snackbar.text = payload.text
