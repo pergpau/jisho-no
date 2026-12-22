@@ -91,37 +91,22 @@ module.exports = {
         const users = await db.query(query)
         return users
     },
-    updateEpostDB: async (user_id, epost) => {
-
+    // One statement, so that everything is saved or nothing. An empty password keeps the current one.
+    updateProfilDB: async (user_id, { epost, nytt_passord, locale, oppdateringer }) => {
+        const passord_hash = nytt_passord ? module.exports.krypterPassord(nytt_passord) : null
         const query = `UPDATE brukere
-                    SET epost = $1
-                    WHERE user_id = $2`
-        await db.query(query, [epost.toLowerCase(), user_id])
-    },
-    updateLocaleDB: async (user_id, locale) => {
-
-        const query = `UPDATE brukere
-                    SET locale = $1
-                    WHERE user_id = $2`
-        await db.query(query, [locale, user_id])
-    },
-    updatePassordDB: async (user_id, nytt_passord) => {
-        const kryptert_passord = module.exports.krypterPassord(nytt_passord)
-
-        const query = `UPDATE brukere
-                        SET passord_hash = $1
-                        WHERE user_id = $2`
-        await db.query(query, [kryptert_passord, user_id])
-    },
-    updateOppdateringerDB: async (user_id, oppdateringer) => {
-        const opp_periode = oppdateringer.opp_periode
-        const opp_kommentar_eget = oppdateringer.opp_kommentar_eget
-        const opp_svar = oppdateringer.opp_svar
-
-        const query = `UPDATE brukere
-                        SET opp_periode = $1, opp_kommentar_eget = $2, opp_svar = $3
-                        WHERE user_id = $4`
-        await db.query(query, [opp_periode, opp_kommentar_eget, opp_svar, user_id])
+                        SET epost = $1,
+                            locale = $2,
+                            passord_hash = COALESCE($3, passord_hash),
+                            opp_periode = $4,
+                            opp_kommentar_eget = $5,
+                            opp_svar = $6
+                        WHERE user_id = $7`
+        await db.query(query, [
+            epost.toLowerCase(), locale, passord_hash,
+            oppdateringer.opp_periode, Number(oppdateringer.opp_kommentar_eget), Number(oppdateringer.opp_svar),
+            user_id,
+        ])
     },
     getUlestOversiktFraDB: async (user_id) => {
 

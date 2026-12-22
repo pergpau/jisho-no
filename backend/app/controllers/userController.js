@@ -75,25 +75,24 @@ module.exports = {
         if (!valid_periods.includes(oppdateringer?.opp_periode)) {
             return res.status(400).send(msg.user.profil.ugyldig_periode)
         }
+        const isOnOff = (value) => [0, 1, true, false].includes(value)
+        if (!isOnOff(oppdateringer.opp_kommentar_eget) || !isOnOff(oppdateringer.opp_svar)) {
+            return res.status(400).send(msg.generell_error)
+        }
         if (nytt_passord != '' && nytt_passord.length < 6) {
             return res.status(400).send(msg.user.registrer.ugyldig_passord)
         }
 
-        // First, because it can fail: nothing else should change if the email is taken.
         try {
-            await User.updateEpostDB(user_id, epost)
+            await User.updateProfilDB(user_id, { epost, nytt_passord, locale, oppdateringer })
         } catch (error) {
             if (!isUniqueViolation(error)) throw error
             return res.status(409).send(msg.user.registrer.finnes)
         }
         if (nytt_passord != '') {
-            await User.updatePassordDB(user_id, nytt_passord)
             message['no'] += msg.user.profil.passord_oppdatert['no']
             message['ja'] += msg.user.profil.passord_oppdatert['ja']
         }
-
-        await User.updateLocaleDB(user_id, locale)
-        await User.updateOppdateringerDB(user_id, oppdateringer)
 
         res.status(200).send(message)
     },
