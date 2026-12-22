@@ -16,7 +16,7 @@
                 to="/about"
               >{{ $t('footer.about') }}</router-link>
               <a
-                href="https://github.com/jishono/"
+                href="https://github.com/pergpau/jisho-no"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="badge badge-pill pill-button mx-1"
