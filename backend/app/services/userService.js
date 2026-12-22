@@ -84,9 +84,9 @@ module.exports = {
         return brukerdata[0]
     },
     getAllUserDataFromDB: async () => {
-        const query = `SELECT *
-                        FROM brukere
-                        `
+        const query = `SELECT user_id, brukernavn, epost, admin, opprettet,
+                        sist_innlogget, sist_sett, opp_periode
+                        FROM brukere`
 
         const users = await db.query(query)
         return users
