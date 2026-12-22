@@ -3,6 +3,8 @@ const App = require("../services/appService")
 const msg = require('../locale/msg.json')
 const { isValidEmail } = require('../utils/email')
 
+const isUniqueViolation = (error) => error.code === '23505'
+
 module.exports = {
     getBruker: async (req, res) => {
         if (parseInt(req.params.id) !== parseInt(res.locals.user_id)) {
@@ -35,7 +37,12 @@ module.exports = {
         if (!validert.gyldig) {
             return res.status(validert.status).send(validert.melding)
         }
-        await User.opprettBrukerDB(ny_brukerdata)
+        try {
+            await User.opprettBrukerDB(ny_brukerdata)
+        } catch (error) {
+            if (!isUniqueViolation(error)) throw error
+            return res.status(409).send(msg.user.registrer.finnes)
+        }
         await App.sendEpost(ny_brukerdata.email, 'Velkommen til baksida.jisho.no', 'velkommen.ejs', 'admin@jisho.no', { brukernavn: ny_brukerdata.username })
         res.status(201).send(msg.user.registrer.ok)
     },
@@ -65,17 +72,24 @@ module.exports = {
         if (!valid_periods.includes(oppdateringer.opp_periode)) {
             return res.status(400).send(msg.user.profil.ugyldig_periode)
         }
+        if (nytt_passord != '' && nytt_passord.length < 6) {
+            return res.status(400).send(msg.user.registrer.ugyldig_passord)
+        }
+
+        // First, because it can fail: nothing else should change if the email is taken.
+        try {
+            await User.updateEpostDB(user_id, epost)
+        } catch (error) {
+            if (!isUniqueViolation(error)) throw error
+            return res.status(409).send(msg.user.registrer.finnes)
+        }
         if (nytt_passord != '') {
-            if (nytt_passord.length < 6) {
-                return res.status(400).send(msg.user.registrer.ugyldig_passord)
-            }
             await User.updatePassordDB(user_id, nytt_passord)
             message['no'] += msg.user.profil.passord_oppdatert['no']
             message['ja'] += msg.user.profil.passord_oppdatert['ja']
         }
 
         await User.updateLocaleDB(user_id, locale)
-        await User.updateEpostDB(user_id, epost)
         await User.updateOppdateringerDB(user_id, oppdateringer)
 
         res.status(200).send(message)

@@ -96,7 +96,7 @@ module.exports = {
         const query = `UPDATE brukere
                     SET epost = $1
                     WHERE user_id = $2`
-        await db.query(query, [epost, user_id])
+        await db.query(query, [epost.toLowerCase(), user_id])
     },
     updateLocaleDB: async (user_id, locale) => {
 
