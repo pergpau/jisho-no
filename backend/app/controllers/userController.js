@@ -65,7 +65,7 @@ module.exports = {
         if (!isValidEmail(epost)) {
             return res.status(400).send(msg.user.registrer.ugyldig_epost)
         }
-        if (locale !== 'no' && locale !== 'jp') {
+        if (locale !== 'no' && locale !== 'ja') {
             return res.status(400).send(msg.user.profil.ugyldig_språk)
         }
         const valid_periods = [0, 1, 7, 14]
