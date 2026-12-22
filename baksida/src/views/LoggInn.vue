@@ -73,8 +73,10 @@ export default defineComponent({
           await JishoDataService.updateLastSeen(this.$store.getters.user_id);
           this.$router.push('/');
         } catch (error) {
-          console.log(error.response.data);
-          this.error_message = error.response.data[this.$i18n.locale];
+          const message = error.response.data;
+          // The rate limiter sends plain text.
+          this.error_message =
+            typeof message === 'string' ? message : message[this.$i18n.locale];
           console.log(error);
         }
       }

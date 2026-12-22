@@ -28,7 +28,9 @@ api.interceptors.response.use(
     return res;
   },
   error => {
-    if (error.response?.status === 401) {
+    // A 401 from the login form means wrong username or password. Let the form show it.
+    const isLogin = error.config?.url === '/logg_inn';
+    if (error.response?.status === 401 && !isLogin) {
       store.dispatch('logout');
       router.push('/logginn');
       return new Promise(() => {});

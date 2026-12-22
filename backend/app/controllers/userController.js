@@ -60,7 +60,7 @@ module.exports = {
 
         const korrekt_passord = await User.sjekkPassordMedID(gammelt_passord, user_id)
         if (!korrekt_passord) {
-            return res.status(401).send(msg.user.profil.feil_passord)
+            return res.status(400).send(msg.user.profil.feil_passord)
         }
         if (!isValidEmail(epost)) {
             return res.status(400).send(msg.user.registrer.ugyldig_epost)

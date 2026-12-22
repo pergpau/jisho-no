@@ -39,7 +39,7 @@ module.exports = {
     },
     validerNyBrukerdata: (ny_brukerdata) => {
         if (ny_brukerdata.check.toLowerCase() != 'elleve') {
-            return { gyldig: false, status: 401, melding: msg.user.registrer.feil_svar }
+            return { gyldig: false, status: 400, melding: msg.user.registrer.feil_svar }
         }
         const email = ny_brukerdata.email
         if (!email) {
