@@ -1,0 +1,36 @@
+{
+  "name": "jisho-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "migrate:up": "node-pg-migrate up",
+    "migrate:down": "node-pg-migrate down",
+    "migrate:create": "node-pg-migrate create --migration-file-language sql",
+    "migrate:status": "node-pg-migrate up --dry-run",
+    "regen-examples": "node scripts/regenerate_example_data.js",
+    "translate": "node scripts/translate.js"
+  },
+  "author": "PG",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.78.0",
+    "bcrypt": "^6.0.0",
+    "body-parser": "^1.19.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.3.1",
+    "ejs": "^3.1.5",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.2.2",
+    "jsonwebtoken": "^9.0.2",
+    "moment": "^2.28.0",
+    "node-cron": "^2.0.3",
+    "node-pg-migrate": "^9.0.1",
+    "nodemailer": "^10.6.8",
+    "pg": "^8.14.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

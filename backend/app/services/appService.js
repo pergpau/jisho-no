@@ -1,0 +1,401 @@
+const db = require("../db/database")
+const config = require("../config/config")
+const ejs = require("ejs")
+const nodemailer = require('nodemailer')
+const path = require("path")
+
+module.exports = {
+    getAnbefalingerFraFrekvens: async () => {
+        try {
+            const query = `SELECT f.score, o.lemma_id, o.oppslag, o.boy_tabell
+                            FROM frekvens AS f
+                            INNER JOIN oppslag AS o ON o.oppslag = f.lemma
+                            WHERE o.oppslag NOT IN
+                                (SELECT oppslag FROM definisjon AS d
+                                INNER JOIN oppslag AS o
+                                USING (lemma_id))
+                            AND o.is_hidden = false
+                            AND o.lemma_id NOT IN
+                                (SELECT lemma_id FROM forslag AS f)
+                            AND o.boy_tabell NOT IN ('symbol','forkorting')
+                            AND LENGTH(o.oppslag) > 1
+                            AND o.oppslag NOT IN ('Æ','æ','Ø','ø','Å','å')
+                            ORDER BY f.score ASC
+                            LIMIT 500
+                            `
+            const results = await db.query(query)
+            const amount = results.length
+            let anbefalinger = []
+            for (let i = 0; i < 10; i++) {
+                let random_index = Math.floor(Math.random() * amount)
+                let random_result = results[random_index]
+                if (!anbefalinger.some(item => item.lemma_id === random_result.lemma_id)) {
+                    anbefalinger.push(random_result)
+                }
+            }
+            return anbefalinger
+        } catch (error) {
+            throw error
+        }
+    },
+    getUntranslatedRequests: async () => {
+        const query = `SELECT o.lemma_id, o.oppslag, o.boy_tabell, o.bmo_article_id
+                            FROM ønsker AS ø
+                            INNER JOIN oppslag AS o ON o.oppslag = ø.oppslag
+                            WHERE o.lemma_id NOT IN
+                                (SELECT lemma_id FROM definisjon AS d
+                                INNER JOIN oppslag AS o
+                                USING (lemma_id))
+                            AND o.is_hidden = false
+                            AND o.lemma_id NOT IN
+                                (SELECT lemma_id FROM forslag AS f)
+                            AND o.boy_tabell NOT IN ('symbol','forkorting')
+                            AND LENGTH(o.oppslag) > 1
+                            AND o.oppslag NOT IN ('Æ','æ','Ø','ø','Å','å')
+                            ORDER BY ø.tidspunkt
+                            LIMIT 500
+                            `
+        const results = await db.query(query)
+        return results
+
+    },
+    getBrukeroversettelser: async () => {
+        try {
+            const query = `SELECT b.brukernavn, COUNT(*) AS antall_oversettelser
+                            FROM definisjon AS d
+                            INNER JOIN brukere AS b ON d.oversatt_av = b.user_id
+                            GROUP BY b.brukernavn
+                            ORDER BY antall_oversettelser DESC`
+
+            const brukeroversettelser = await db.query(query)
+
+            return brukeroversettelser
+        } catch (error) {
+            throw error
+        }
+    },
+    getOppslagInfo: async () => {
+        try {
+            const query = `
+                SELECT 'ord_med'  AS tittel, COUNT(DISTINCT lemma_id) AS antall FROM definisjon WHERE source = 'USER'
+                UNION ALL
+                SELECT 'ord_wiki' AS tittel, COUNT(DISTINCT lemma_id) AS antall FROM definisjon WHERE source = 'WIKI'
+                UNION ALL
+                SELECT 'ord_ai'   AS tittel, COUNT(DISTINCT lemma_id) AS antall FROM definisjon WHERE source = 'AI'
+                UNION ALL
+                SELECT 'ord_uten' AS tittel, COUNT(DISTINCT lemma_id) AS antall FROM oppslag   WHERE lemma_id NOT IN (SELECT lemma_id FROM definisjon)
+            `
+            return await db.query(query)
+        } catch (error) {
+            throw error
+        }
+    },
+    getNyeOversettelser: async () => {
+        try {
+            const query = `SELECT TO_CHAR(opprettet, 'DD-FMMM') AS dato, count(*) AS antall
+                             FROM definisjon AS d
+                             WHERE opprettet BETWEEN NOW() - INTERVAL '30 days' AND NOW()
+                             AND source = 'USER'
+                             GROUP BY dato
+                             `
+            const nye_oversettelser = await db.query(query)
+            return nye_oversettelser
+        } catch (error) {
+            throw error
+        }
+    },
+    getNyeForslag: async () => {
+        try {
+            const query = `SELECT TO_CHAR(opprettet, 'DD-FMMM') AS dato, count(*) AS antall
+                             FROM forslag AS f
+                             WHERE opprettet BETWEEN NOW() - INTERVAL '30 days' AND NOW()
+                             GROUP BY dato
+                             `
+            const nye_forslag = await db.query(query)
+
+            return nye_forslag
+        } catch (error) {
+            throw error
+        }
+    },
+    getAntallKommentarer: async () => {
+        try {
+            const query = `SELECT TO_CHAR(opprettet, 'DD-FMMM') AS dato, count(*) AS antall
+                             FROM oppslag_kommentarer AS ok
+                             WHERE opprettet BETWEEN NOW() - INTERVAL '30 days' AND NOW()
+                             GROUP BY dato
+                             `
+            const antall_kommentarer = await db.query(query)
+
+            return antall_kommentarer
+        } catch (error) {
+            throw error
+        }
+    },
+    hentVegginnleggFraDB: async (innlegg_id = null) => {
+        try {
+            const query = ` SELECT vi.innlegg_id, vi.parent_id, b.brukernavn,
+                            vi.opprettet, vi.innhold, vi.endret, vi.user_id,
+                            GREATEST(vi.opprettet,
+                                COALESCE((SELECT MAX(opprettet)
+                                FROM veggen_innlegg AS barn
+                                WHERE barn.parent_id = vi.innlegg_id)
+                                , vi.opprettet)) AS nyeste,
+                            (SELECT COALESCE(
+                            (SELECT JSON_AGG(
+                                JSON_BUILD_OBJECT('innlegg_id', vi2.innlegg_id,
+                                            'brukernavn', b2.brukernavn,
+                                            'user_id', vi2.user_id,
+                                            'innhold', vi2.innhold,
+                                            'opprettet', vi2.opprettet,
+                                            'endret', vi2.endret
+                                            ))
+                                FROM veggen_innlegg AS vi2
+                                INNER JOIN brukere AS b2 ON vi2.user_id = b2.user_id
+                                WHERE vi.innlegg_id = vi2.parent_id),
+                                '[]'::json)
+                                ) AS svar
+                            FROM veggen_innlegg AS vi
+                            INNER JOIN brukere AS b ON vi.user_id = b.user_id
+                            WHERE parent_id IS NULL
+                            AND vi.innlegg_id = COALESCE($1, vi.innlegg_id)
+                            ORDER BY nyeste DESC
+                        `
+            const result = await db.query(query, [innlegg_id])
+
+            return result
+        } catch (error) {
+            throw error
+        }
+    },
+    getSingleVegginnleggFraDB: async (innlegg_id) => {
+        try {
+            const query = ` SELECT vi.innlegg_id, vi.parent_id,
+                            vi.opprettet, vi.innhold, vi.endret, vi.user_id,
+                            (SELECT COALESCE(
+                                (SELECT vi2.innlegg_id
+                                FROM veggen_innlegg AS vi2
+                                WHERE vi.innlegg_id = vi2.parent_id
+                                LIMIT 1),
+                                0)) AS har_svar
+                            FROM veggen_innlegg AS vi
+                            WHERE innlegg_id = $1
+                        `
+            const result = await db.query(query, [innlegg_id])
+
+            return result[0]
+        } catch (error) {
+            throw error
+        }
+    },
+    leggInnleggTilDB: async (parent_id, user_id, innhold) => {
+        try {
+            const query = `INSERT INTO veggen_innlegg (parent_id, user_id, innhold)
+                            VALUES ($1, $2, $3)
+                            RETURNING innlegg_id
+                           `
+            const result = await db.query(query, [parent_id, user_id, innhold])
+            return result[0]
+
+        } catch (error) {
+            throw error
+        }
+    },
+    endreInnleggDB: async (innlegg_id, user_id, endret_innhold) => {
+        try {
+            const query = `UPDATE veggen_innlegg
+                            SET innhold = $1, endret = 1
+                            WHERE user_id = $2
+                            AND innlegg_id = $3
+                           `
+            await db.query(query, [endret_innhold, user_id, innlegg_id])
+
+        } catch (error) {
+            throw error
+        }
+    },
+    deleteInnleggDB: async (innlegg_id, user_id) => {
+        try {
+            const query = `DELETE FROM veggen_innlegg
+                            WHERE user_id = $1
+                            AND innlegg_id = $2
+                           `
+            await db.query(query, [user_id, innlegg_id])
+
+        } catch (error) {
+            throw error
+        }
+    },
+    hentAlleInnleggIDerFraDB: async () => {
+        try {
+            const query = `SELECT (innlegg_id)
+                            FROM veggen_innlegg
+                            `
+
+            const result = await db.query(query)
+
+            return result
+        } catch (error) {
+            throw error
+        }
+    },
+    hentAntallUsetteVegginnleggFraDB: async (user_id) => {
+        try {
+            const query = `SELECT
+                            (SELECT COUNT(*)
+                            FROM veggen_innlegg
+                            ) -
+                            (SELECT COUNT(*)
+                                FROM veggen_innlegg AS vi
+                                INNER JOIN veggen_innlegg_sett AS vis USING(innlegg_id)
+                                WHERE vis.user_id = $1
+                            ) AS usette_innlegg
+                        `
+
+            const result = await db.query(query, [user_id])
+
+            return result[0]
+        } catch (error) {
+            throw error
+        }
+    },
+    settInnleggSomSettDB: async (innlegg_sett) => {
+        try {
+            await db.bulkInsert(
+                `INSERT INTO veggen_innlegg_sett (innlegg_id, user_id)`,
+                innlegg_sett,
+                2,
+                `ON CONFLICT DO NOTHING`
+            )
+
+        } catch (error) {
+            throw error
+        }
+    },
+
+    sendEpost: async (to, subject, template, bcc = '', options = {}) => {
+        if (config.email.enabled !== 'true') {
+            console.log(`[sendEpost] Email sending disabled. Skipping email (to: ${to}, subject: ${subject})`)
+            return
+        }
+
+        if (config.app.node_env !== 'production') {
+            console.log(`[sendEpost] Skipping email in non-production env (to: ${to}, subject: ${subject})`)
+            return
+        }
+        try {
+            options['title'] = subject
+            const html = await ejs.renderFile(path.join(__dirname, '../views/') + template, options)
+            const transporter = nodemailer.createTransport({
+                host: config.email.smtp_host,
+                port: parseInt(config.email.smtp_port),
+                secure: false,
+                auth: {
+                    user: config.email.user,
+                    pass: config.email.password
+                }
+            })
+
+            let mailOptions = {
+                from: '"baksida.jisho.no" <admin@jisho.no>',
+                to: to, // receiver Email
+                bcc: bcc,
+                subject: subject, // Subject line
+                //body: body, // plain text body
+                html: html
+            }
+
+            await transporter.sendMail(mailOptions)
+        } catch (error) {
+            throw error
+        }
+    },
+    sendNotificationsAfterComment: async (lemma_id, user_id) => {
+
+        let adressees = []
+
+        const query2 = `SELECT DISTINCT ok.user_id, b.epost, b.brukernavn
+                        FROM oppslag_kommentarer AS ok
+                        INNER JOIN brukere AS b ON ok.user_id = b.user_id
+                        WHERE ok.lemma_id = $1
+                        AND ok.user_id != $2
+                        AND b.opp_svar = 1
+                        `
+
+        const commenters = await db.query(query2, [lemma_id, user_id])
+        for (commenter of commenters) {
+            if (!adressees.some(adressee => adressee.user_id === commenter.user_id)) {
+                adressees.push(commenter)
+            }
+        }
+
+        for (adressee of adressees) {
+            await module.exports.sendEpost(adressee.epost, "Noen har kommentert...", 'comment_notification.ejs', 'admin@jisho.no', { lemma_id: lemma_id })
+        }
+
+
+    },
+    sendNotificationsAfterWallPost: async (innlegg_id, user_id) => {
+
+        let adressees = []
+
+        const query = `SELECT vi.user_id, b.epost, b.brukernavn
+                        FROM veggen_innlegg AS vi
+                        INNER JOIN brukere AS b USING (user_id)
+                        WHERE vi.innlegg_id = $1
+                        AND vi.user_id != $2
+                        AND b.opp_svar = 1`
+
+        const owner = await db.query(query, [innlegg_id, user_id])
+        if (owner.length > 0) {
+            adressees.push(owner[0])
+        }
+
+        const query2 = `SELECT DISTINCT vi.user_id, b.epost, b.brukernavn
+                        FROM veggen_innlegg AS vi
+                        INNER JOIN brukere AS b USING (user_id)
+                        WHERE vi.parent_id = $1
+                        AND vi.user_id != $2
+                        AND b.opp_svar = 1
+                        `
+
+        const repliers = await db.query(query2, [innlegg_id, user_id])
+        for (replier of repliers) {
+            if (!adressees.some(adressee => adressee.user_id === replier.user_id)) {
+                adressees.push(replier)
+            }
+        }
+
+        for (adressee of adressees) {
+            await module.exports.sendEpost(adressee.epost, "Noen har svart på...", 'wall_notification.ejs', 'admin@jisho.no', { innlegg_id: innlegg_id })
+        }
+
+
+    },
+    writeFeedbackToDB: async (lemma_id, feedback) => {
+        const query = `INSERT INTO feedback(lemma_id, feedback)
+                        VALUES ($1, $2)`
+        await db.query(query, [lemma_id, feedback])
+    },
+    writeRequestToDB: async (request) => {
+        const query = `INSERT INTO ønsker (oppslag)
+                        VALUES ($1)`
+        await db.query(query, [request])
+    },
+    registerVisit: async (visitor_id) => {
+        const query = `INSERT INTO page_traffic (visitor_id) VALUES ($1)`
+        await db.query(query, [visitor_id || null])
+    },
+    getPageVisitStatsFromDB: async () => {
+        const byDateQuery = `SELECT TO_CHAR(timestamp, 'DD.MM.YYYY') AS dato,
+                              COUNT(*) AS antall,
+                              COUNT(DISTINCT visitor_id) AS unique_visitors
+                        FROM page_traffic
+                        GROUP BY TO_CHAR(timestamp, 'DD.MM.YYYY')
+                        ORDER BY MIN(timestamp) DESC`
+        const totalQuery = `SELECT COUNT(*) AS visits, COUNT(DISTINCT visitor_id) AS unique_visitors FROM page_traffic`
+        const [by_date, totalResult] = await Promise.all([db.query(byDateQuery), db.query(totalQuery)])
+        const total = { visits: parseInt(totalResult[0].visits), unique_visitors: parseInt(totalResult[0].unique_visitors) }
+        return { by_date, total }
+    }
+}

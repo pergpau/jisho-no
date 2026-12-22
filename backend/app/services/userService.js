@@ -1,0 +1,257 @@
+const db = require("../db/database")
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const config = require("../config/config")
+const msg = require('../locale/msg.json')
+
+
+module.exports = {
+    krypterPassord: (passord) => {
+        const kryptert_passord = bcrypt.hashSync(passord, 10)
+        return kryptert_passord
+    },
+    sjekkPassordMedID: async (passord, user_id) => {
+        let user = await db.query('SELECT passord_hash FROM brukere WHERE user_id = $1', [user_id])
+        user = user[0]
+        const passord_gyldig = bcrypt.compareSync(passord, user.passord_hash)
+        return passord_gyldig
+    },
+    sjekkPassordBcrypt: (passord, passord_hash) => {
+        return bcrypt.compareSync(passord, passord_hash)
+    },
+    hentBrukerMedBrukernavn: async (brukernavn) => {
+        const query = `SELECT * FROM brukere WHERE brukernavn = $1`
+
+        return await db.query(query, [brukernavn.toLowerCase()])
+    },
+    oppdaterSistInnlogget: async (user_id) => {
+        const query = `UPDATE brukere
+                        SET sist_innlogget = CURRENT_TIMESTAMP
+                        WHERE user_id = $1`
+        await db.query(query, [user_id])
+    },
+    genererJWT: (bruker) => {
+        const token = jwt.sign({ user: bruker.brukernavn, user_id: bruker.user_id, admin: bruker.admin, locale: bruker.locale }, config.jwt.secret, {
+            expiresIn: '7d'
+        })
+        return token
+    },
+    validerNyBrukerdata: (ny_brukerdata) => {
+        if (ny_brukerdata.check.toLowerCase() != 'elleve') {
+            return { gyldig: false, status: 401, melding: msg.user.registrer.feil_svar }
+        }
+        const email = ny_brukerdata.email
+        if (!email) {
+            return { gyldig: false, status: 400, melding: msg.user.registrer.mangler_epost }
+        }
+        if (!/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(email)) {
+            return { gyldig: false, status: 400, melding: msg.user.registrer.ugyldig_epost }
+        }
+
+        const username = ny_brukerdata.username
+        if (!username) {
+            return { gyldig: false, status: 400, melding: msg.user.registrer.mangler_brukernavn }
+        }
+        if (username.length < 6 || username.length > 13 || !(/^[a-zæøå]+$/.test(username))) {
+            return { gyldig: false, status: 400, melding: msg.user.registrer.ugyldig_brukernavn }
+        }
+
+        const password = ny_brukerdata.password
+        if (!password) {
+            return { gyldig: false, status: 400, melding: msg.user.registrer.mangler_passord }
+        }
+        if (password.length < 6) {
+            return { gyldig: false, status: 400, melding: msg.user.registrer.ugyldig_passord }
+        }
+        return { gyldig: true }
+    },
+    opprettBrukerDB: async (ny_brukerdata) => {
+        ny_brukerdata["password"] = module.exports.krypterPassord(ny_brukerdata['password'])
+
+        const query = `INSERT INTO brukere (brukernavn, epost, passord_hash, admin)
+                        VALUES ($1, $2, $3, FALSE)`
+        await db.query(query, [ny_brukerdata.username.toLowerCase(), ny_brukerdata.email.toLowerCase(), ny_brukerdata.password])
+    },
+    getBrukerdataFraDB: async (user_id) => {
+        const query = `SELECT user_id, brukernavn, epost, locale, admin,
+                        JSON_BUILD_OBJECT('opp_periode', opp_periode,
+                        'opp_kommentar_eget', opp_kommentar_eget, 'opp_svar', opp_svar) AS oppdateringer
+                        FROM brukere
+                        WHERE user_id = $1`
+
+        const brukerdata = await db.query(query, [user_id])
+        return brukerdata[0]
+    },
+    getAllUserDataFromDB: async () => {
+        const query = `SELECT *
+                        FROM brukere
+                        `
+
+        const users = await db.query(query)
+        return users
+    },
+    updateEpostDB: async (user_id, epost) => {
+
+        const query = `UPDATE brukere
+                    SET epost = $1
+                    WHERE user_id = $2`
+        await db.query(query, [epost, user_id])
+    },
+    updateLocaleDB: async (user_id, locale) => {
+
+        const query = `UPDATE brukere
+                    SET locale = $1
+                    WHERE user_id = $2`
+        await db.query(query, [locale, user_id])
+    },
+    updatePassordDB: async (user_id, nytt_passord) => {
+        const kryptert_passord = module.exports.krypterPassord(nytt_passord)
+
+        const query = `UPDATE brukere
+                        SET passord_hash = $1
+                        WHERE user_id = $2`
+        await db.query(query, [kryptert_passord, user_id])
+    },
+    updateOppdateringerDB: async (user_id, oppdateringer) => {
+        const opp_periode = oppdateringer.opp_periode
+        const opp_kommentar_eget = oppdateringer.opp_kommentar_eget
+        const opp_svar = oppdateringer.opp_svar
+
+        const query = `UPDATE brukere
+                        SET opp_periode = $1, opp_kommentar_eget = $2, opp_svar = $3
+                        WHERE user_id = $4`
+        await db.query(query, [opp_periode, opp_kommentar_eget, opp_svar, user_id])
+    },
+    getUlestOversiktFraDB: async (user_id) => {
+
+        let ulest = {}
+        const query1 = ` SELECT (SELECT COUNT(ok.oppslag_kommentar_id)
+                        FROM oppslag_kommentarer AS ok
+                        INNER JOIN forslag AS f USING(lemma_id)
+                        WHERE f.user_id = $1)
+                        -
+                        (SELECT COUNT(ok.oppslag_kommentar_id)
+                        FROM oppslag_kommentarer AS ok
+                        INNER JOIN forslag AS f USING(lemma_id)
+                        INNER JOIN oppslag_kommentarer_sett AS oks USING(oppslag_kommentar_id)
+                        WHERE f.user_id = $2
+                        AND oks.user_id = $3)
+                        AS antall
+                        `
+        let result = await db.query(query1, [user_id, user_id, user_id])
+        ulest['kommentarer_egne'] = result[0]['antall']
+
+        const query2 = ` WITH kommentarer AS (
+                            SELECT DISTINCT ok.lemma_id
+                            FROM oppslag_kommentarer AS ok
+                            WHERE ok.user_id = $1)
+
+                        SELECT
+                        (SELECT COUNT(*)
+                        FROM kommentarer
+                        INNER JOIN oppslag_kommentarer AS ok USING (lemma_id)
+                        )
+                         -
+                        (SELECT COUNT(*)
+                        FROM kommentarer
+                        INNER JOIN oppslag_kommentarer AS ok USING (lemma_id)
+                        INNER JOIN oppslag_kommentarer_sett AS oks USING (oppslag_kommentar_id)
+                        WHERE oks.user_id = $2
+                        ) AS antall
+                        `
+        result = await db.query(query2, [user_id, user_id])
+        ulest['svar_kommentarer'] = result[0]['antall']
+
+        const query3 = ` SELECT (SELECT COUNT(*)
+                        FROM veggen_innlegg)
+                        -
+                        (SELECT COUNT(*)
+                        FROM veggen_innlegg
+                        INNER JOIN veggen_innlegg_sett AS vis USING (innlegg_id)
+                        WHERE vis.user_id = $1) AS antall
+                        `
+        result = await db.query(query3, [user_id])
+        ulest['vegginnlegg'] = result[0]['antall']
+
+        const query4 = `SELECT COUNT(*) AS antall
+                        FROM forslag AS f
+                        WHERE f.user_id != $1
+                        AND f.status = 0
+                        AND f.forslag_id NOT IN
+                            (SELECT forslag_id
+                            FROM stemmer
+                            WHERE user_id = $2)
+                        `
+        result = await db.query(query4, [user_id, user_id])
+        ulest['forslag_ikke_stemt'] = result[0]['antall']
+
+        return ulest
+    },
+    getAktiviteterSistePeriode: async (user_id, dager) => {
+
+        let aktiviteter = {}
+        const query1 = `SELECT COUNT(*) AS antall
+                        FROM forslag
+                        WHERE opprettet >= CURRENT_DATE - $1 * INTERVAL '1 day'
+                        `
+        let result = await db.query(query1, [dager])
+
+        aktiviteter['nye_forslag'] = result[0]['antall']
+
+        const query2 = `SELECT COUNT(*) AS antall
+                        FROM oppslag_kommentarer
+                        WHERE opprettet >= CURRENT_DATE - $1 * INTERVAL '1 day'
+                        `
+        result = await db.query(query2, [dager])
+        aktiviteter['nye_kommentarer'] = result[0]['antall']
+
+        const query3 = `SELECT COUNT(*) AS antall
+                        FROM definisjon
+                        WHERE opprettet >= CURRENT_DATE - $1 * INTERVAL '1 day'
+                        `
+        result = await db.query(query3, [dager])
+        aktiviteter['nye_oversettelser'] = result[0]['antall']
+
+        const query4 = `SELECT COUNT(*) AS antall
+                        FROM veggen_innlegg
+                        WHERE opprettet >= CURRENT_DATE - $1 * INTERVAL '1 day'
+                        `
+        result = await db.query(query4, [dager])
+        aktiviteter['nye_vegginnlegg'] = result[0]['antall']
+
+        const query5 = `SELECT COUNT(*) AS antall
+                        FROM stemmer
+                        WHERE opprettet >= CURRENT_DATE - $1 * INTERVAL '1 day'
+                        `
+        result = await db.query(query5, [dager])
+        aktiviteter['nye_stemmer'] = result[0]['antall']
+
+        const query6 = `SELECT COUNT(*) AS antall
+                        FROM stemmer AS s
+                        INNER JOIN forslag AS f USING(forslag_id)
+                        WHERE s.opprettet >= CURRENT_DATE - $1 * INTERVAL '1 day'
+                        AND f.user_id = $2
+                           `
+        result = await db.query(query6, [dager, user_id])
+        aktiviteter['nye_stemmer_eget_forslag'] = result[0]['antall']
+
+        return aktiviteter
+    },
+    getUserEmailByPeriod: async (period) => {
+        const query = `SELECT user_id, epost, brukernavn
+                        FROM brukere
+                        WHERE opp_periode = $1`
+
+        const users = await db.query(query, [period])
+
+        return users
+    },
+    updateLastSeenDB: async (user_id) => {
+        const query = `UPDATE brukere
+                        SET sist_sett = CURRENT_TIMESTAMP
+                        WHERE user_id = $1`
+
+        await db.query(query, [user_id])
+
+    }
+}
