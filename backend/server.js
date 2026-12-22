@@ -14,6 +14,7 @@ const corsOptions = {
     : ['https://www.jisho.no', 'https://jisho.no', 'https://baksida.jisho.no']
 }
 
+app.set('trust proxy', config.app.trust_proxy_hops)
 app.use(cors(corsOptions))
 app.set('view engine', 'ejs')
 app.set('views', path.join(__dirname, './app/views'))

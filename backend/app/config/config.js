@@ -4,6 +4,8 @@ const config = {
   app: {
     port: 3000,
     node_env: process.env.NODE_ENV,
+    // Number of proxies in front of the API. Needed to see the visitor's real IP address.
+    trust_proxy_hops: Number(process.env.TRUST_PROXY_HOPS || 1),
   },
   db: {
     host: process.env.DB_HOST_NODE,
