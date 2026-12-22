@@ -1,7 +1,6 @@
 const cron = require("node-cron");
 const User = require("../services/userService")
 const App = require("../services/appService");
-const moment = require("moment")
 const Oppslag = require("../services/oppslagService")
 const Translate = require("../services/translateService")
 
@@ -15,43 +14,46 @@ async function getAllDataForDigest (user_id, periode) {
     return data
 }
 
+async function sendDigest (periode, tid) {
+    const users = await User.getUserEmailByPeriod(periode)
+    for (const user of users) {
+        // One failed email must not stop the rest.
+        try {
+            const data = await getAllDataForDigest(user.user_id, periode)
+            data['tid'] = tid
+            data['brukernavn'] = user.brukernavn
+            await App.sendEpost(user.epost, "Siste aktiviteter på Baksida", 'aktivitet.ejs', 'admin@jisho.no', data)
+        } catch (err) {
+            console.error(`[digest] Failed for user ${user.user_id}:`, err)
+        }
+    }
+}
+
+// Counts weeks from a fixed date. Week numbers do not work: 53 and 1 are both odd.
+const isBiweeklyDigestWeek = (date) => Math.floor(date.getTime() / (7 * 24 * 60 * 60 * 1000)) % 2 === 0
+
+// Logs errors, so that a failed job is easy to find in the log.
+const run = (name, fn) => async () => {
+    try {
+        await fn()
+    } catch (err) {
+        console.error(`[${name}] Job failed:`, err)
+    }
+}
+
 module.exports = {
+    sendDigest,
+    isBiweeklyDigestWeek,
     digestEmails: async () => {
-        cron.schedule("0 17 * * *", async () => {
-            const users = await User.getUserEmailByPeriod(1)
-            for (const user of users) {
-                let data = await getAllDataForDigest(user.user_id, 1)
-                data['tid'] = 'den siste dagen'
-                data['brukernavn'] = user.brukernavn
-                await App.sendEpost(user.epost, "Siste aktiviteter på Baksida", 'aktivitet.ejs', 'admin@jisho.no', data)
-            }
-        })
+        cron.schedule("0 17 * * *", run('digest', () => sendDigest(1, 'den siste dagen')))
 
-        cron.schedule("0 18 * * 0", async () => {
-            const users = await User.getUserEmailByPeriod(7)
-            for (const user of users) {
-                let data = await getAllDataForDigest(user.user_id, 7)
-                data['tid'] = 'de siste 7 dagene'
-                data['brukernavn'] = user.brukernavn
-                await App.sendEpost(user.epost, "Siste aktiviteter på Baksida", 'aktivitet.ejs', 'admin@jisho.no', data)
-            }
-        })
+        cron.schedule("0 18 * * 0", run('digest', () => sendDigest(7, 'de siste 7 dagene')))
 
-        cron.schedule("0 19 * * 0", async () => {
-            if (moment().format('W') % 2 == 1) {
-                const users = await User.getUserEmailByPeriod(14)
-                for (const user of users) {
-                    let data = await getAllDataForDigest(user.user_id, 14)
-                    data['tid'] = 'de siste 14 dagene'
-                    data['brukernavn'] = user.brukernavn
-                    await App.sendEpost(user.epost, "Siste aktiviteter på Baksida", 'aktivitet.ejs', 'admin@jisho.no', data)
-                }
-            }
-        })
+        cron.schedule("0 19 * * 0", run('digest', async () => {
+            if (isBiweeklyDigestWeek(new Date())) await sendDigest(14, 'de siste 14 dagene')
+        }))
 
-        cron.schedule("0 4 * * 0", async () => {
-            await Oppslag.generateRelatedWords()
-        })
+        cron.schedule("0 4 * * 0", run('generateRelatedWords', () => Oppslag.generateRelatedWords()))
 
         // Weekly translation of user-requested words (ønsker) — Sunday at 05:00
         cron.schedule("0 5 * * 0", async () => {
