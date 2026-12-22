@@ -10,6 +10,7 @@ const pool = new Pool({
 });
 
 module.exports = {
+  close: () => pool.end(),
   query: async (text, params = []) => {
     try {
       const result = await pool.query(text, params);

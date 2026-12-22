@@ -72,3 +72,6 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci --omit=dev
       - run: npm run test:smoke
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://postgres:ci@127.0.0.1:5432/postgres

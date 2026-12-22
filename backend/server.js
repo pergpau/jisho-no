@@ -43,11 +43,10 @@ app.use((req, res, next) => {
   })
 })
 
-cronjobs.digestEmails()
-
 const PORT = process.env.PORT || 3001;
 
 async function start() {
+  cronjobs.digestEmails()
   await migrate({
     databaseUrl: process.env.DATABASE_URL,
     dir: 'migrations',
@@ -61,7 +60,12 @@ async function start() {
   });
 }
 
-start().catch(error => {
-  console.error('Server failed to start:', error);
-  process.exit(1);
-});
+// Tests load the app without starting the server, migrations or cron jobs.
+if (require.main === module) {
+  start().catch(error => {
+    console.error('Server failed to start:', error);
+    process.exit(1);
+  });
+}
+
+module.exports = app;

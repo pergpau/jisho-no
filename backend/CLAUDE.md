@@ -76,6 +76,15 @@ npm run migrate:down
 - Never edit a migration file after it has been applied to production — create a new one instead.
 - `relaterte_oppslag` is managed by the weekly cron job (`generateRelatedWords`) — do not add migrations for it. The baseline only creates it empty, so that a fresh database works.
 
+## Tests
+
+```bash
+# Needs a running PostgreSQL. Each test file creates and drops its own database.
+TEST_DATABASE_URL=postgres://<user>:<pass>@localhost:5432/postgres npm test
+```
+
+API tests live in `test/` and use `test/helpers.js`. Add a regression test with every bug fix.
+
 ## Workflow
 
 - Never commit or push without explicit instruction from the user.
