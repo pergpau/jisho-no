@@ -1,6 +1,7 @@
 const User = require("../services/userService")
 const App = require("../services/appService")
 const msg = require('../locale/msg.json')
+const { isValidEmail } = require('../utils/email')
 
 module.exports = {
     getBruker: async (req, res) => {
@@ -54,7 +55,7 @@ module.exports = {
         if (!korrekt_passord) {
             return res.status(401).send(msg.user.profil.feil_passord)
         }
-        if (!/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(epost)) {
+        if (!isValidEmail(epost)) {
             return res.status(400).send(msg.user.registrer.ugyldig_epost)
         }
         if (locale !== 'no' && locale !== 'jp') {

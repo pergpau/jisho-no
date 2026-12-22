@@ -144,6 +144,7 @@
 import { defineComponent } from 'vue';
 
 import JishoDataService from '../services/JishoDataService';
+import { isValidEmail } from '../utils/email';
 
 export default defineComponent({
   name: 'profil',
@@ -175,7 +176,7 @@ export default defineComponent({
         v => !!v || 'Du må skrive e-posten din',
 
         v =>
-          (v && /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(v)) ||
+          isValidEmail(v) ||
           'Adressen må være gyldig',
       ],
       search: '',

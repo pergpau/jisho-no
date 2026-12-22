@@ -85,6 +85,7 @@
 import { defineComponent } from 'vue';
 
 import JishoDataService from '../services/JishoDataService';
+import { isValidEmail } from '../utils/email';
 
 export default defineComponent({
   name: 'Registrer',
@@ -99,7 +100,7 @@ export default defineComponent({
       email_rules: [
         v => !!v || this.$t('bruker.registrering.error_epost'),
         v =>
-          (v && /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(v)) ||
+          isValidEmail(v) ||
           this.$t('bruker.registrering.error_epost_gyldig'),
       ],
       username: '',

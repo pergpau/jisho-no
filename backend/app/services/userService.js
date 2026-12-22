@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const config = require("../config/config")
 const msg = require('../locale/msg.json')
+const { isValidEmail } = require('../utils/email')
 
 
 module.exports = {
@@ -44,7 +45,7 @@ module.exports = {
         if (!email) {
             return { gyldig: false, status: 400, melding: msg.user.registrer.mangler_epost }
         }
-        if (!/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(email)) {
+        if (!isValidEmail(email)) {
             return { gyldig: false, status: 400, melding: msg.user.registrer.ugyldig_epost }
         }
 
