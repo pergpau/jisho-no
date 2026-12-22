@@ -1,0 +1,24 @@
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      # Majors need a manual look. So does the Anthropic SDK: it is pre-1.0, so
+      # minor versions can break, and CI does not cover translation.
+      - if: >-
+          steps.meta.outputs.update-type != 'version-update:semver-major'
+          && !contains(steps.meta.outputs.dependency-names, '@anthropic-ai/sdk')
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
