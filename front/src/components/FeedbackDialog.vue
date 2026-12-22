@@ -35,6 +35,9 @@
           maxlength="500"
           :placeholder="$t('feedback.placeholder')"
         ></textarea>
+        <p v-if="failed" class="text-danger mt-2 mb-0" role="alert">
+          {{ $t('interface.send_failed') }}
+        </p>
         <div class="row no-gutters mt-2">
           <div class="col d-flex justify-content-between align-items-center">
             <span
@@ -71,6 +74,7 @@ export default defineComponent({
   data () {
     return {
       feedback: "",
+      failed: false,
     }
   },
 
@@ -81,12 +85,16 @@ export default defineComponent({
 
   methods: {
     sendFeedback () {
+      this.failed = false
       const id = this.word.lemma_id
       api.post('/words/' + id + '/feedback', {
         feedback: this.feedback
       })
         .then(() => {
           this.$emit('close-feedback-dialog')
+        })
+        .catch(() => {
+          this.failed = true
         })
     },
   },

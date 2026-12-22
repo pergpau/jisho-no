@@ -111,6 +111,9 @@
               {{ $t("interface.request_button") }}
             </span>
           </button>
+          <p v-if="requestFailed" class="text-danger mt-2" role="alert">
+            {{ $t("interface.send_failed") }}
+          </p>
         </div>
       </div>
       <div class="col-xs-2 col-lg-3"></div>
@@ -152,6 +155,7 @@ export default defineComponent({
       currentWord: null,
       showRequestButton: false,
       requestSent: false,
+      requestFailed: false,
       sliceEnd: 30,
       searchTimeout: null,
       loading: false,
@@ -233,9 +237,16 @@ export default defineComponent({
     },
     sendRequest() {
       if (this.requestSent === false) {
-        api.post("/request-translation", { request: this.q }).finally(() => {
-          this.requestSent = true;
-        });
+        const q = this.q;
+        this.requestFailed = false;
+        api
+          .post("/request-translation", { request: q })
+          .then(() => {
+            if (this.q === q) this.requestSent = true;
+          })
+          .catch(() => {
+            if (this.q === q) this.requestFailed = true;
+          });
       }
     },
   },
@@ -268,6 +279,7 @@ export default defineComponent({
   watch: {
     q: function (val) {
       this.requestSent = false;
+      this.requestFailed = false;
       this.sliceEnd = 30;
       this.suggestions = [];
       this.valid = this.validate();

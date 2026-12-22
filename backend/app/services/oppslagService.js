@@ -78,25 +78,11 @@ module.exports = {
     },
 
     searchOppslag: async (q) => {
-        const params = []
-        let filterClause = ''
-        let orderClause = ''
-        if (q) {
-            params.push(`%${q}%`)
-            params.push(q)
-            filterClause = ` AND o.oppslag ILIKE $1`
-            orderClause = `
-            ORDER BY
-                CASE
-                    WHEN od.oppslag ILIKE $2 THEN 0
-                    WHEN od.oppslag ILIKE $2 || '%' THEN 1
-                    ELSE 2
-                END,
-                LENGTH(od.oppslag),
-                od.oppslag`
-        }
+        // Match % and _ literally instead of as wildcards.
+        const pattern = q.replace(/[\\%_]/g, '\\$&')
+        const params = [`%${pattern}%`, pattern]
         const query = `
-            WITH oppslag_def AS (SELECT * FROM oppslag AS o WHERE o.lemma_id IN (SELECT lemma_id FROM definisjon) AND o.is_hidden = false${filterClause})
+            WITH oppslag_def AS (SELECT * FROM oppslag AS o WHERE o.lemma_id IN (SELECT lemma_id FROM definisjon) AND o.is_hidden = false AND o.oppslag ILIKE $1)
             SELECT
                 od.lemma_id,
                 od.oppslag,
@@ -141,7 +127,15 @@ module.exports = {
                     SELECT 1 FROM eksempler_no_oppslag AS eo
                     WHERE eo.lemma_id = od.lemma_id
                 ) AS has_examples
-            FROM oppslag_def AS od${orderClause};
+            FROM oppslag_def AS od
+            ORDER BY
+                CASE
+                    WHEN od.oppslag ILIKE $2 THEN 0
+                    WHEN od.oppslag ILIKE $2 || '%' THEN 1
+                    ELSE 2
+                END,
+                LENGTH(od.oppslag),
+                od.oppslag;
             `
 
         const results = db.query(query, params)
@@ -156,6 +150,7 @@ module.exports = {
         INNER JOIN oppslag AS o ON ab.lemma_id = o.lemma_id
         WHERE ab.boyning = $1
         AND o.oppslag != $2
+        AND o.is_hidden = false
         AND ab.lemma_id IN (SELECT lemma_id FROM definisjon);
     `;
     const results = await db.query(query, [searchWord, searchWord]);
@@ -311,7 +306,7 @@ module.exports = {
     },
 
     searchByQuery: async (searchQuery) => {
-        const query = `WITH oppslag_def AS (SELECT * FROM oppslag AS o WHERE o.lemma_id IN (SELECT lemma_id FROM definisjon))
+        const query = `WITH oppslag_def AS (SELECT * FROM oppslag AS o WHERE o.lemma_id IN (SELECT lemma_id FROM definisjon) AND o.is_hidden = false)
 
                         SELECT od.lemma_id, od.oppslag, od.ledd, od.boy_tabell,
                             (SELECT COALESCE(
