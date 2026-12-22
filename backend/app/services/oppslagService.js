@@ -202,23 +202,17 @@ module.exports = {
             }
         }
 
-        console.log(`[generateRelatedWords] Done processing. ${inserts.length} relations found. Rebuilding table...`)
-        await db.query(`DROP TABLE IF EXISTS relaterte_oppslag`)
-        await db.query(`CREATE TABLE relaterte_oppslag (
-                            relatert_id SERIAL PRIMARY KEY,
-                            lemma_id INTEGER NOT NULL,
-                            oppslag VARCHAR(255) NOT NULL,
-                            FOREIGN KEY (lemma_id) REFERENCES oppslag (lemma_id) ON UPDATE RESTRICT ON DELETE CASCADE
-                        )`)
-        await db.query(`CREATE INDEX relaterte_oppslag_lemma_id_idx ON relaterte_oppslag (lemma_id)`)
-
-        if (inserts.length > 0) {
-            await db.bulkInsert(
-                `INSERT INTO relaterte_oppslag (lemma_id, oppslag)`,
-                inserts,
-                2
+        console.log(`[generateRelatedWords] Done processing. ${inserts.length} relations found. Replacing rows...`)
+        // Two array parameters, since one parameter per value would hit PostgreSQL's limit of 65,535.
+        // In a transaction, so that a failure keeps the old rows and searches never see an empty table.
+        await db.withTransaction(async (query) => {
+            await query('DELETE FROM relaterte_oppslag')
+            await query(
+                `INSERT INTO relaterte_oppslag (lemma_id, oppslag)
+                 SELECT * FROM unnest($1::int[], $2::text[])`,
+                [inserts.map(row => row[0]), inserts.map(row => row[1])]
             )
-        }
+        })
 
         console.log('[generateRelatedWords] Complete.')
     },

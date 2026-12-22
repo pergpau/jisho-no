@@ -74,7 +74,7 @@ npm run migrate:down
 **Rules:**
 - Commit migration files in the same PR as the code that depends on them.
 - Never edit a migration file after it has been applied to production — create a new one instead.
-- `relaterte_oppslag` is managed by the weekly cron job (`generateRelatedWords`) — do not add migrations for it. The baseline only creates it empty, so that a fresh database works.
+- The rows in `relaterte_oppslag` are replaced by the weekly cron job (`generateRelatedWords`). The table itself is a normal table, so change it with migrations.
 
 ## Tests
 
