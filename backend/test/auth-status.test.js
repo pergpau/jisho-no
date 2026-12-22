@@ -9,7 +9,9 @@ test('401 means not logged in, other refusals use other codes', async () => {
   const user = await api.createUser('vanlig');
 
   assert.equal((await api.request('GET', '/brukere')).status, 401);
-  assert.equal((await api.request('GET', '/brukere', { token: user.token })).status, 403);
+  const notAdmin = await api.request('GET', '/brukere', { token: user.token });
+  assert.equal(notAdmin.status, 403);
+  assert.ok(notAdmin.body.no && notAdmin.body.ja, 'baksida shows body[locale]');
 
   const wrongPassword = await api.request('POST', `/bruker/${user.user_id}/oppdater`, {
     token: user.token, body: { gammelt_passord: 'feil' },
