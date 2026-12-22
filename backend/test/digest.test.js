@@ -22,3 +22,12 @@ test('one failed digest email does not stop the others', async (t) => {
     ['tredje@example.com', 'de siste 7 dagene'],
   ]);
 });
+
+test('the 14-day digest goes out every other Sunday, also across New Year', () => {
+  const { isBiweeklyDigestWeek } = require('../app/cron/jobs');
+  const sundays = ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17'];
+  assert.deepEqual(
+    sundays.map((day) => isBiweeklyDigestWeek(new Date(`${day}T19:00:00`))),
+    [true, false, true, false, true]
+  );
+});

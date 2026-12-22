@@ -1,7 +1,6 @@
 const cron = require("node-cron");
 const User = require("../services/userService")
 const App = require("../services/appService");
-const moment = require("moment")
 const Oppslag = require("../services/oppslagService")
 const Translate = require("../services/translateService")
 
@@ -30,6 +29,9 @@ async function sendDigest (periode, tid) {
     }
 }
 
+// Counts weeks from a fixed date. Week numbers do not work: 53 and 1 are both odd.
+const isBiweeklyDigestWeek = (date) => Math.floor(date.getTime() / (7 * 24 * 60 * 60 * 1000)) % 2 === 0
+
 // Logs errors, so that a failed job is easy to find in the log.
 const run = (name, fn) => async () => {
     try {
@@ -41,13 +43,14 @@ const run = (name, fn) => async () => {
 
 module.exports = {
     sendDigest,
+    isBiweeklyDigestWeek,
     digestEmails: async () => {
         cron.schedule("0 17 * * *", run('digest', () => sendDigest(1, 'den siste dagen')))
 
         cron.schedule("0 18 * * 0", run('digest', () => sendDigest(7, 'de siste 7 dagene')))
 
         cron.schedule("0 19 * * 0", run('digest', async () => {
-            if (moment().format('W') % 2 == 1) await sendDigest(14, 'de siste 14 dagene')
+            if (isBiweeklyDigestWeek(new Date())) await sendDigest(14, 'de siste 14 dagene')
         }))
 
         cron.schedule("0 4 * * 0", run('generateRelatedWords', () => Oppslag.generateRelatedWords()))
