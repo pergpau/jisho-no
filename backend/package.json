@@ -14,7 +14,7 @@
     "translate": "node scripts/translate.js"
   },
   "author": "PG",
-  "license": "ISC",
+  "license": "GPL-3.0-only",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
     "bcrypt": "^6.0.0",

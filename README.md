@@ -37,6 +37,6 @@ npm run dev
 
 - **Translations:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 - **Example sentences:** from [Tatoeba](https://tatoeba.org), [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)
-- **Code:** `backend` and `baksida` are GPL-3.0
+- **Code:** [GPL-3.0](LICENSE)
 
 This repo replaces the separate repos in the [jishono](https://github.com/jishono) organization.

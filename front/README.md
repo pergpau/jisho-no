@@ -19,3 +19,7 @@ npm run dev
 
 It expects the [backend](../backend) at `http://localhost:3001`. To use another
 address, change `VITE_NODE_HOST` in `.env`.
+
+## License
+
+[GPL-3.0](../LICENSE)
