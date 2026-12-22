@@ -38,7 +38,7 @@ module.exports = {
         return token
     },
     validerNyBrukerdata: (ny_brukerdata) => {
-        if (ny_brukerdata.check.toLowerCase() != 'elleve') {
+        if (String(ny_brukerdata.check).toLowerCase() != 'elleve') {
             return { gyldig: false, status: 400, melding: msg.user.registrer.feil_svar }
         }
         const email = ny_brukerdata.email
@@ -53,7 +53,7 @@ module.exports = {
         if (!username) {
             return { gyldig: false, status: 400, melding: msg.user.registrer.mangler_brukernavn }
         }
-        if (username.length < 6 || username.length > 13 || !(/^[a-zæøå]+$/.test(username))) {
+        if (typeof username !== 'string' || username.length < 6 || username.length > 13 || !(/^[a-zæøå]+$/.test(username))) {
             return { gyldig: false, status: 400, melding: msg.user.registrer.ugyldig_brukernavn }
         }
 
@@ -61,7 +61,7 @@ module.exports = {
         if (!password) {
             return { gyldig: false, status: 400, melding: msg.user.registrer.mangler_passord }
         }
-        if (password.length < 6) {
+        if (typeof password !== 'string' || password.length < 6) {
             return { gyldig: false, status: 400, melding: msg.user.registrer.ugyldig_passord }
         }
         return { gyldig: true }
