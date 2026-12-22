@@ -210,6 +210,8 @@ module.exports = {
                               WHERE def_id = $3`
             await dbQuery(queryUpdate, [forslag.forslag_definisjon, forslag.user_id, forslag.replaces_def_id])
         } else {
+            // Lock the word, so that simultaneous approvals do not get the same priority.
+            await dbQuery('SELECT 1 FROM oppslag WHERE lemma_id = $1 FOR NO KEY UPDATE', [forslag.lemma_id])
             const query3 = `SELECT COALESCE(MAX(prioritet), 0) AS max_pri FROM definisjon WHERE lemma_id = $1`
             const result = await dbQuery(query3, [forslag.lemma_id])
 

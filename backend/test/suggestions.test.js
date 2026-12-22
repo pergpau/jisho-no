@@ -95,3 +95,17 @@ test('an approved suggestion cannot be rejected', async () => {
   assert.equal((await post(s.forslag_id, 'avvis', users.admin)).status, 400);
   assert.equal((await s.suggestion()).status, 2);
 });
+
+test('simultaneous approvals for one word get different priorities', async () => {
+  const s = await createSuggestion();
+  const ids = [s.forslag_id];
+  for (const text of ['二', '三', '四']) {
+    const [{ forslag_id }] = await api.db.query(
+      'INSERT INTO forslag (lemma_id, user_id, forslag_definisjon) VALUES ($1, $2, $3) RETURNING forslag_id',
+      [s.lemma_id, users.owner.user_id, text]
+    );
+    ids.push(forslag_id);
+  }
+  await Promise.all(ids.map((id) => post(id, 'godkjenn', users.admin)));
+  assert.deepEqual((await s.definitions()).map((d) => d.prioritet), [1, 2, 3, 4]);
+});
