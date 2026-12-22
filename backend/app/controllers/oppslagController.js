@@ -5,6 +5,7 @@ const msg = require('../locale/msg.json')
 const { searchByQuery } = require("../services/oppslagService")
 const oppslagService = require("../services/oppslagService")
 const { ALLOWED_BOY_TABLES } = require("../constants/boyning")
+const { isDefinisjon, isId, isKommentar, isOrd, isPrioritet } = require("../utils/validation")
 
 module.exports = {
   getOppslag: async (req, res) => {
@@ -93,6 +94,7 @@ module.exports = {
   findBoyning: async (req, res) => {
     const lemma_id = req.params.id;
     const oppslag = await db.query('SELECT * FROM oppslag WHERE lemma_id = $1', [lemma_id])
+    if (!oppslag[0]) return res.status(404).send(msg.generell_error)
     const boy_tabell = oppslag[0].boy_tabell + '_boy'
     if (!ALLOWED_BOY_TABLES.includes(boy_tabell)) {
       return res.status(400).send(msg.generell_error)
@@ -118,6 +120,8 @@ module.exports = {
   createDefinisjon: async (req, res) => {
     const lemma_id = req.params.id
     const { definisjon, prioritet } = req.body
+    if (!isDefinisjon(definisjon)) return res.status(400).send(msg.forslag.ugyldig_definisjon)
+    if (prioritet != null && !isPrioritet(prioritet)) return res.status(400).send(msg.generell_error)
     const result = await Oppslag.writeDefinisjonToDB(lemma_id, definisjon, prioritet, res.locals.user_id)
     res.status(201).send(result)
   },
@@ -130,6 +134,9 @@ module.exports = {
 
   reorderDefinisjoner: async (req, res) => {
     const { def_ids } = req.body
+    if (!Array.isArray(def_ids) || !def_ids.every(isId)) {
+      return res.status(400).send(msg.generell_error)
+    }
     await Oppslag.reorderDefinisjonerInDB(def_ids)
     res.status(200).send(msg.oppdatert)
   },
@@ -137,6 +144,8 @@ module.exports = {
   updateDefinisjon: async (req, res) => {
     const def_id = req.params.def_id
     const { definisjon, prioritet } = req.body
+    if (!isDefinisjon(definisjon)) return res.status(400).send(msg.forslag.ugyldig_definisjon)
+    if (!isPrioritet(prioritet)) return res.status(400).send(msg.generell_error)
     await Oppslag.updateDefinisjonInDB(def_id, definisjon, prioritet)
     res.status(200).send(msg.oppdatert)
   },
@@ -145,6 +154,7 @@ module.exports = {
     const lemma_id = req.params.id
     const user_id = res.locals.user_id
     const ny_kommentar = req.body.ny_kommentar
+    if (!isKommentar(ny_kommentar)) return res.status(400).send(msg.kommentarer.ugyldig)
     await Oppslag.leggTilOppslagKommentarDB(lemma_id, user_id, ny_kommentar)
     res.status(200).send(msg.kommentarer.lagt_til)
     await App.sendNotificationsAfterComment(lemma_id, user_id)
@@ -155,7 +165,7 @@ module.exports = {
     const { word, wordClass, parts } = req.body
     const validWordClasses = ['adj', 'adv', 'det', 'egennavn', 'forkorting', 'interjeksjon',
       'konjunksjon', 'prefiks', 'preposisjon', 'pron', 'subst', 'subjunksjon', 'verb', 'symbol']
-    if (!word || word.trim() === '') {
+    if (!isOrd(word) || (parts && !isOrd(parts))) {
       return res.status(400).send(msg.generell_error)
     }
     if (!validWordClasses.includes(wordClass)) {

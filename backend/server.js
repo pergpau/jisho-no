@@ -20,6 +20,11 @@ app.set('views', path.join(__dirname, './app/views'))
 
 app.use(bodyParser.json({ limit: '10kb' }));
 app.use(bodyParser.urlencoded({ extended: false, limit: '10kb' }));
+// body-parser 2 leaves req.body undefined when there is no body.
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 
 app.use((req, res, next) => {
   const start = Date.now();

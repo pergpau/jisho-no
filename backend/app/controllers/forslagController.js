@@ -2,6 +2,7 @@ const Forslag = require("../services/forslagService")
 const App = require("../services/appService")
 const db = require("../db/database")
 const msg = require('../locale/msg.json')
+const { isDefinisjon, isId, isPrioritet } = require('../utils/validation')
 
 // Runs fn on a suggestion that is still open. fn returns the message to send.
 // Everything fn does is saved together, or not at all if it fails.
@@ -19,30 +20,30 @@ async function medAapentForslag (req, res, fn) {
 module.exports = {
     addForslag: async (req, res) => {
         const nye_forslag = req.body.nye_forslag
-        const lemma_id = req.body.lemma_id
+        const lemma_id = req.params.id
         const user_id = res.locals.user_id
 
-        if (nye_forslag.length > 0 && nye_forslag[0]['definisjon'] != '') {
-            for (const forslag of nye_forslag) {
-                const prioritet = Number.isInteger(forslag.prioritet) && forslag.prioritet > 0
-                    ? forslag.prioritet
-                    : 1
-                let replaces_def_id = null
-                if (forslag.replaces_def_id != null) {
-                    replaces_def_id = parseInt(forslag.replaces_def_id)
-                    if (!Number.isInteger(replaces_def_id) || replaces_def_id <= 0) {
-                        return res.status(400).send(msg.forslag.ugyldig_erstatning)
-                    }
-                    const valid = await Forslag.validateReplacementDef(replaces_def_id, lemma_id)
-                    if (!valid) {
-                        return res.status(400).send(msg.forslag.ugyldig_erstatning)
-                    }
-                }
-                await Forslag.leggForslagTilDB(lemma_id, user_id, forslag.definisjon, prioritet, replaces_def_id)
-            }
-            return res.status(200).send(msg.forslag.lagt_til)
+        if (!Array.isArray(nye_forslag) || nye_forslag.length === 0) {
+            return res.status(400).send(msg.forslag.minst_ett)
         }
-        res.status(400).send(msg.forslag.minst_ett)
+        // Check all of them before saving any.
+        for (const forslag of nye_forslag) {
+            if (!isDefinisjon(forslag?.definisjon)) {
+                return res.status(400).send(msg.forslag.ugyldig_definisjon)
+            }
+            if (forslag.replaces_def_id != null) {
+                const valid = isId(forslag.replaces_def_id)
+                    && await Forslag.validateReplacementDef(forslag.replaces_def_id, lemma_id)
+                if (!valid) return res.status(400).send(msg.forslag.ugyldig_erstatning)
+            }
+        }
+        await db.withTransaction(async (query) => {
+            for (const forslag of nye_forslag) {
+                const prioritet = isPrioritet(forslag.prioritet) ? forslag.prioritet : 1
+                await Forslag.leggForslagTilDB(lemma_id, user_id, forslag.definisjon, prioritet, forslag.replaces_def_id ?? null, query)
+            }
+        })
+        res.status(200).send(msg.forslag.lagt_til)
     },
     getAiOppslag: async (req, res) => {
         const user_id = res.locals.user_id
@@ -52,6 +53,7 @@ module.exports = {
     getAllForslag: async (req, res) => {
         const user_id = res.locals.user_id
         const status = req.query.status || 0
+        if (!isId(status)) return res.status(400).send(msg.generell_error)
         let forslag = await Forslag.getAktiveForslagFraDB(user_id, status)
         res.status(200).send(forslag)
     },
@@ -94,6 +96,10 @@ module.exports = {
     },
     adminGodkjennForslag: async (req, res) => {
         const { redigert_forslag, endret } = req.body
+        // Empty means: approve the text as it is.
+        if (redigert_forslag && !isDefinisjon(redigert_forslag)) {
+            return res.status(400).send(msg.forslag.ugyldig_definisjon)
+        }
         await medAapentForslag(req, res, async (forslag_id, forslag, query) => {
             await Forslag.gjorForslagTilDefinisjonDB(forslag_id, redigert_forslag, query)
             await Forslag.settStatusForslag(forslag_id, endret ? 3 : 2, query)
@@ -103,6 +109,9 @@ module.exports = {
     },
     redigerForslag: async (req, res) => {
         const redigert_forslag = req.body.redigert_forslag
+        if (!isDefinisjon(redigert_forslag)) {
+            return res.status(400).send(msg.forslag.ugyldig_definisjon)
+        }
         await medAapentForslag(req, res, async (forslag_id, forslag, query) => {
             if (res.locals.user_id != forslag.user_id) return [404, msg.generell_error]
             if (redigert_forslag !== forslag.forslag_definisjon) {

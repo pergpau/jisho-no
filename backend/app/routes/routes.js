@@ -8,10 +8,18 @@ module.exports = app => {
   const admin = require("../routes/admin.js")
   const msg = require("../locale/msg.json")
   const { rateLimit } = require("express-rate-limit")
+  const { isId } = require("../utils/validation")
 
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 })
 
   var router = require("express").Router();
+
+  for (const name of ["id", "def_id", "user_id"]) {
+    router.param(name, (req, res, next, value) => {
+      if (!isId(value)) return res.status(404).send(msg.generell_error)
+      next()
+    })
+  }
 
   router.get("/health", appController.getHealth);
 
@@ -136,6 +144,9 @@ module.exports = app => {
 
   router.use((err, req, res, next) => {
     console.error(req.method, req.path, err)
+    // Foreign key: refers to something that does not exist. Unique: already exists.
+    const status = { 23503: 404, 23505: 409 }[err.code]
+    if (status) return res.status(status).send(msg.generell_error)
     res.status(500).send(msg.generell_error)
   })
 

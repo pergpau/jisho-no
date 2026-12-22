@@ -181,11 +181,11 @@ module.exports = {
         const deleted = await db.query(query, [forslag_id, user_id])
         return deleted.length > 0
     },
-    leggForslagTilDB: async (lemma_id, user_id, forslag, prioritet = 1, replaces_def_id = null) => {
+    leggForslagTilDB: async (lemma_id, user_id, forslag, prioritet, replaces_def_id, dbQuery) => {
         const query = `INSERT INTO forslag (lemma_id, user_id, forslag_definisjon, prioritet, replaces_def_id)
                             VALUES ($1, $2, $3, $4, $5)
                             RETURNING forslag_id`
-        const result = await db.query(query, [lemma_id, user_id, forslag, prioritet, replaces_def_id])
+        const result = await dbQuery(query, [lemma_id, user_id, forslag, prioritet, replaces_def_id])
         return result[0].forslag_id
     },
     // Locks the suggestion until the transaction ends, so that simultaneous
