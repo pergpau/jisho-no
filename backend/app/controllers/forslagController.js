@@ -120,7 +120,8 @@ module.exports = {
     fjernForslag: async (req, res) => {
         const forslag_id = req.params.id
         const user_id = res.locals.user_id
-        await Forslag.slettForslagFraDB(forslag_id, user_id)
+        const slettet = await Forslag.slettForslagFraDB(forslag_id, user_id)
+        if (!slettet) return res.status(404).send(msg.generell_error)
         res.status(200).send(msg.forslag.fjernet)
     },
     addAiApproval: async (req, res) => {
