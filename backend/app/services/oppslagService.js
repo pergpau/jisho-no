@@ -434,20 +434,19 @@ module.exports = {
                         WHERE def_id = $3`
         await db.query(query, [definisjon, prioritet, def_id])
     },
-    oppdaterOppslagDB: async (ledd, is_hidden, lemma_id) => {
+    oppdaterOppslagDB: async (ledd, is_hidden, lemma_id, dbQuery = db.query) => {
         const query = `UPDATE oppslag
                         SET ledd = $1, is_hidden = $2, sist_endret = CURRENT_TIMESTAMP
                         WHERE lemma_id = $3`
-        await db.query(query, [ledd, !!is_hidden, lemma_id])
+        await dbQuery(query, [ledd, !!is_hidden, lemma_id])
     },
-    setUttaleForLemmaDB: async (lemma_id, uttale_array) => {
-        await db.query('DELETE FROM uttale WHERE lemma_id = $1', [lemma_id])
+    setUttaleForLemmaDB: async (lemma_id, uttale_array, dbQuery = db.query) => {
+        await dbQuery('DELETE FROM uttale WHERE lemma_id = $1', [lemma_id])
         if (uttale_array.length > 0) {
-            await db.bulkInsert(
-                `INSERT INTO uttale (lemma_id, transkripsjon)`,
-                uttale_array.map(ut => [lemma_id, ut.transkripsjon]),
-                2,
-                ''
+            await dbQuery(
+                `INSERT INTO uttale (lemma_id, transkripsjon)
+                 SELECT $1, unnest($2::text[])`,
+                [lemma_id, uttale_array.map(ut => ut.transkripsjon)]
             )
         }
     },
@@ -481,20 +480,23 @@ module.exports = {
         const result = await db.query(query, [wordID])
         return result[0]
     },
-    addWordToDB: async (word, wordClass, parts) => {
+    addWordToDB: async (word, wordClass, parts, dbQuery = db.query) => {
         const query = `INSERT INTO oppslag (oppslag, boy_tabell, ledd)
                         VALUES ($1, $2, $3)
                         RETURNING lemma_id`
 
-        const result = await db.query(query, [word, wordClass, parts])
+        const result = await dbQuery(query, [word, wordClass, parts])
         return result[0].lemma_id
     },
-    setWordSuggestionsStatus: async (wordSuggestionID, status) => {
+    // Returns false if the suggestion does not exist or is already handled.
+    closeWordSuggestion: async (wordSuggestionID, status, dbQuery = db.query) => {
         const query = `UPDATE oppslag_forslag
                         SET status = $1
-                        WHERE oppslag_forslag_id = $2`
+                        WHERE oppslag_forslag_id = $2 AND status = 0
+                        RETURNING oppslag_forslag_id`
 
-        await db.query(query, [status, wordSuggestionID])
+        const closed = await dbQuery(query, [status, wordSuggestionID])
+        return closed.length > 0
     },
     getRandomAiTranslationsFromDB: async (user_id, batch = 50, hasApprovals = false) => {
         const approvalFilter = hasApprovals
@@ -548,7 +550,7 @@ module.exports = {
             ORDER BY RANDOM()`
         return await db.query(query, [user_id, batch])
     },
-    addConjugationToDB: async (wordID, insertTable, conjugations) => {
+    addConjugationToDB: async (wordID, insertTable, conjugations, dbQuery = db.query) => {
         if (!ALLOWED_BOY_TABLES.includes(insertTable)) {
             throw new Error(`Invalid conjugation table: ${insertTable}`)
         }
@@ -563,7 +565,7 @@ module.exports = {
             const values = Object.values(conjugation)
             const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ')
             const query = `INSERT INTO ${insertTable} (${columns.join(', ')}) VALUES (${placeholders})`
-            await db.query(query, values)
+            await dbQuery(query, values)
         }
     }
 }

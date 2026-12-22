@@ -104,7 +104,7 @@ server.js → app/routes/routes.js → [auth middleware] → [admin middleware] 
 - **`app/routes/admin.js`**: Admin middleware. Checks `decoded_token.admin === 1`. Must run after `auth`.
 - **`app/controllers/`**: Thin controllers that parse request params and delegate to services.
 - **`app/services/`**: Business logic. `oppslagService`, `forslagService`, `userService`, `appService`.
-- **`app/db/database.js`**: PostgreSQL connection pool wrapper. Exposes `query(text, params)` and `bulkInsert(baseQuery, rows, columnsPerRow, onConflict)`. Raw SQL throughout — no ORM.
+- **`app/db/database.js`**: PostgreSQL connection pool wrapper. Exposes `query(text, params)`, `withTransaction(async (query) => ...)` for writes that belong together, and `bulkInsert(baseQuery, rows, columnsPerRow, onConflict)`. Raw SQL throughout — no ORM.
 - **`app/cron/jobs.js`**: Scheduled digest emails (daily at 17:00, weekly at 18:00 Sunday, biweekly at 19:00 Sunday) and weekly `generateRelatedWords()` job at 04:00 Sunday. Email is disabled in dev (`NODE_ENV !== 'development'` check in appService).
 - **`app/views/`**: EJS templates used for email bodies.
 - **`app/locale/msg.json`**: Error/response message strings (Norwegian).

@@ -166,6 +166,10 @@
         }
     },
     "oppslag": {
+        "allerede_behandlet": {
+            "no": "Dette forslaget er allerede behandlet",
+            "ja": "この提案はすでに処理されています"
+        },
         "opprettet": {
             "no": "Oppslag opprettet",
             "ja": "見出し語を登録しました"

@@ -21,6 +21,23 @@ module.exports = {
       throw error;
     }
   },
+  // Runs fn on one connection and commits, or rolls back if it throws.
+  // BEGIN/COMMIT through query() would not work: each call may use a different connection.
+  withTransaction: async (fn) => {
+    const client = await pool.connect();
+    let broken;
+    try {
+      await client.query('BEGIN');
+      const result = await fn(async (text, params = []) => (await client.query(text, params)).rows);
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK').catch((rollbackError) => { broken = rollbackError; });
+      throw error;
+    } finally {
+      client.release(broken);
+    }
+  },
   bulkInsert: async (baseQuery, rows, columnsPerRow, onConflict = '') => {
     if (rows.length === 0) return [];
     const values = rows.map((row, i) => {
