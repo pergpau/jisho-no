@@ -178,20 +178,25 @@ module.exports = {
     const wordSuggestionID = req.params.id
     const conjugations = req.body.conjugations
     const { word, wordClass, parts } = req.body
-    await db.withTransaction(async (query) => {
+    const accepted = await db.withTransaction(async (query) => {
+      // First, so that a second request waits here and then finds it closed.
+      const closed = await oppslagService.closeWordSuggestion(wordSuggestionID, 1, query)
+      if (!closed) return false
       const newWordID = await oppslagService.addWordToDB(word, wordClass, parts, query)
-      await oppslagService.setWordSuggestionsStatus(wordSuggestionID, 1, query)
       if (['adj', 'adv', 'det', 'pron', 'subst', 'verb'].includes(wordClass)) {
         const insertTable = wordClass + '_boy'
         await oppslagService.addConjugationToDB(newWordID, insertTable, conjugations, query)
       }
+      return true
     })
+    if (!accepted) return res.status(400).send(msg.oppslag.allerede_behandlet)
     res.status(200).send(msg.oppslag.opprettet)
   },
   rejectWordSuggestion: async (req, res) => {
     console.log(`[AUDIT] user=${res.locals.user_id} action=rejectWordSuggestion id=${req.params.id}`)
     const wordSuggestionID = req.params.id
-    await oppslagService.setWordSuggestionsStatus(wordSuggestionID, 2)
+    const rejected = await oppslagService.closeWordSuggestion(wordSuggestionID, 2)
+    if (!rejected) return res.status(400).send(msg.oppslag.allerede_behandlet)
     res.status(200).send(msg.oppslag.avvist)
   }
 }

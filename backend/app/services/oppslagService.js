@@ -488,12 +488,15 @@ module.exports = {
         const result = await dbQuery(query, [word, wordClass, parts])
         return result[0].lemma_id
     },
-    setWordSuggestionsStatus: async (wordSuggestionID, status, dbQuery = db.query) => {
+    // Returns false if the suggestion does not exist or is already handled.
+    closeWordSuggestion: async (wordSuggestionID, status, dbQuery = db.query) => {
         const query = `UPDATE oppslag_forslag
                         SET status = $1
-                        WHERE oppslag_forslag_id = $2`
+                        WHERE oppslag_forslag_id = $2 AND status = 0
+                        RETURNING oppslag_forslag_id`
 
-        await dbQuery(query, [status, wordSuggestionID])
+        const closed = await dbQuery(query, [status, wordSuggestionID])
+        return closed.length > 0
     },
     getRandomAiTranslationsFromDB: async (user_id, batch = 50, hasApprovals = false) => {
         const approvalFilter = hasApprovals

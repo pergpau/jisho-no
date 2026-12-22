@@ -66,3 +66,25 @@ test('a failed pronunciation update keeps the old entry', async () => {
   );
   assert.deepEqual(word, { ledd: 'gammel', transkripsjon: 'u:' });
 });
+
+test('a word suggestion can only be handled once', async () => {
+  const admin = await api.createUser('ordsjefen', { admin: true });
+  const suggest = async (word) => (await api.db.query(
+    `INSERT INTO oppslag_forslag (oppslag, boy_tabell, user_id) VALUES ($1, 'symbol', $2)
+     RETURNING oppslag_forslag_id`, [word, admin.user_id]
+  ))[0].oppslag_forslag_id;
+  const send = (id, action, word) => api.request('POST', `/words/suggestions/${id}/${action}`, {
+    token: admin.token, body: { word, wordClass: 'symbol' },
+  });
+
+  const accepted = await suggest('engangsord');
+  const results = await Promise.all([1, 2].map(() => send(accepted, 'accept', 'engangsord')));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 400]);
+  assert.equal((await send(accepted, 'reject')).status, 400);
+  assert.equal(await count(`SELECT 1 FROM oppslag WHERE oppslag = 'engangsord'`), 1);
+
+  const rejected = await suggest('avvistord');
+  assert.equal((await send(rejected, 'reject')).status, 200);
+  assert.equal((await send(rejected, 'accept', 'avvistord')).status, 400);
+  assert.equal(await count(`SELECT 1 FROM oppslag WHERE oppslag = 'avvistord'`), 0);
+});
