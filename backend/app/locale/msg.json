@@ -123,8 +123,8 @@
             "ja": "提案を取り消しました。"
         },
         "avsluttet": {
-            "no": "Avstemning på dette forslaget er avsluttet",
-            "ja": "この提案の投票は終了しました。"
+            "no": "Dette forslaget er allerede avsluttet",
+            "ja": "この提案はすでに終了しています。"
         },
         "ugyldig_erstatning": {
             "no": "Ugyldig definisjon å erstatte.",
