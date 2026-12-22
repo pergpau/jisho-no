@@ -13,6 +13,8 @@ module.exports = app => {
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 })
   // For routes that write to the database without login. Counted together per visitor.
   const publicWriteLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 60 })
+  // Separate and higher, so that visits from a shared network do not block feedback and requests.
+  const visitLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 300 })
 
   var router = require("express").Router();
 
@@ -36,7 +38,7 @@ module.exports = app => {
 
   router.get("/search/:query", oppslagController.searchDiscord);
 
-  router.post("/visit", publicWriteLimiter, appController.registerVisit);
+  router.post("/visit", visitLimiter, appController.registerVisit);
 
   router.post("/words/:id/feedback", publicWriteLimiter, appController.postFeedback)
 

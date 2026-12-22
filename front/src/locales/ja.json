@@ -19,6 +19,7 @@
         "suggestion": "もしかして",
         "request_button": "翻訳を依頼",
         "request_sent": "翻訳依頼を送信しました！",
+        "send_failed": "送信できませんでした。しばらくしてからもう一度お試しください。",
         "show_more": "もっと見る",
         "no_examples": "例文の登録がありません",
         "wikipedia": "Wikipediaによる翻訳",

@@ -37,4 +37,6 @@ test('public writes are limited per visitor', async () => {
   for (let i = 0; i < 60; i++) assert.equal((await send('203.0.113.1')).status, 200);
   assert.equal((await send('203.0.113.1')).status, 429);
   assert.equal((await send('203.0.113.2')).status, 200);
+  const visit = await api.request('POST', '/visit', { headers: { 'X-Forwarded-For': '203.0.113.1' } });
+  assert.equal(visit.status, 201, 'visits are counted separately');
 });
