@@ -9,7 +9,7 @@
           :sort-by="[{ key: 'sist_sett', order: 'desc' }]"
         >
           <template v-slot:[`item.admin`]="{ item }">
-            <v-icon v-if="item.admin === 1" color="green" size="small">
+            <v-icon v-if="item.admin" color="green" size="small">
               mdi-checkbox-marked-circle
             </v-icon>
             <v-icon v-else color="red" size="small"> mdi-close-circle</v-icon>

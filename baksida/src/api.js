@@ -32,7 +32,10 @@ api.interceptors.response.use(
     const isLogin = error.config?.url === '/logg_inn';
     if (error.response?.status === 401 && !isLogin) {
       store.dispatch('logout');
-      router.push('/logginn');
+      const { path, fullPath } = router.currentRoute.value;
+      if (path !== '/logginn') {
+        router.push({ path: '/logginn', query: { nextUrl: fullPath } });
+      }
       return new Promise(() => {});
     }
     if (!error.response || error.response.status == 502) {

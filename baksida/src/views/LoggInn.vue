@@ -71,7 +71,9 @@ export default defineComponent({
           const password = this.password;
           await this.$store.dispatch('login', { username, password });
           await JishoDataService.updateLastSeen(this.$store.getters.user_id);
-          this.$router.push('/');
+          const { nextUrl } = this.$route.query;
+          // Only follow paths on this site.
+          this.$router.push(/^\/(?!\/)/.test(nextUrl) ? nextUrl : '/');
         } catch (error) {
           const message = error.response.data;
           // The rate limiter sends plain text.
