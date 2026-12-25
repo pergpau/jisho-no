@@ -310,30 +310,28 @@ module.exports = {
             throw error
         }
     },
+    // One email each to those who have commented on the word (opp_svar)
+    // or suggested a translation that was not rejected (opp_kommentar_eget).
     sendNotificationsAfterComment: async (lemma_id, user_id) => {
+        const query = `SELECT * FROM (
+                            SELECT b.epost,
+                                b.opp_svar AND EXISTS (
+                                    SELECT 1 FROM oppslag_kommentarer AS ok
+                                    WHERE ok.lemma_id = $1 AND ok.user_id = b.user_id
+                                ) AS har_kommentert,
+                                b.opp_kommentar_eget AND EXISTS (
+                                    SELECT 1 FROM forslag AS f
+                                    WHERE f.lemma_id = $1 AND f.user_id = b.user_id AND f.status != 5
+                                ) AS har_foreslatt
+                            FROM brukere AS b
+                            WHERE b.user_id != $2
+                        ) AS mottakere
+                        WHERE har_kommentert OR har_foreslatt`
 
-        let adressees = []
-
-        const query2 = `SELECT DISTINCT ok.user_id, b.epost, b.brukernavn
-                        FROM oppslag_kommentarer AS ok
-                        INNER JOIN brukere AS b ON ok.user_id = b.user_id
-                        WHERE ok.lemma_id = $1
-                        AND ok.user_id != $2
-                        AND b.opp_svar
-                        `
-
-        const commenters = await db.query(query2, [lemma_id, user_id])
-        for (commenter of commenters) {
-            if (!adressees.some(adressee => adressee.user_id === commenter.user_id)) {
-                adressees.push(commenter)
-            }
+        const mottakere = await db.query(query, [lemma_id, user_id])
+        for (const { epost, har_kommentert } of mottakere) {
+            await module.exports.sendEpost(epost, "Noen har kommentert...", 'comment_notification.ejs', 'admin@jisho.no', { lemma_id, har_kommentert })
         }
-
-        for (adressee of adressees) {
-            await module.exports.sendEpost(adressee.epost, "Noen har kommentert...", 'comment_notification.ejs', 'admin@jisho.no', { lemma_id: lemma_id })
-        }
-
-
     },
     sendNotificationsAfterWallPost: async (innlegg_id, user_id) => {
 
